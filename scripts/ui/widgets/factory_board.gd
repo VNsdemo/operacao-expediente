@@ -8,6 +8,7 @@ var hover_cell := Vector2i(-1, -1)
 var selected_instance_id := ""
 var redraw_timer := 0.0
 var animation_time := 0.0
+var live_view := false
 
 func _ready() -> void:
     mouse_filter = Control.MOUSE_FILTER_STOP
@@ -21,7 +22,7 @@ func _process(delta: float) -> void:
     animation_time += delta
     if redraw_timer >= 0.033:
         redraw_timer = 0.0
-        if not GameState.machines.is_empty() or hover_cell.x >= 0:
+        if not GameState.machines.is_empty() or not GameState.staff.is_empty() or hover_cell.x >= 0:
             queue_redraw()
 
 func _on_state_changed() -> void:
@@ -49,6 +50,8 @@ func _draw() -> void:
                 draw_polyline(outline, Color("#72b5ec"), 2.2, true)
     for machine: Dictionary in GameState.machines:
         _draw_machine(machine)
+    if not GameState.staff.is_empty():
+        _draw_employees()
     if not GameState.pending_machine_id.is_empty() and hover_cell.x >= 0:
         var preview_definition: Dictionary = ContentDB.get_item("machines", GameState.pending_machine_id)
         var preview_size: Array = preview_definition.get("size", [1, 1])
@@ -66,8 +69,10 @@ func _draw() -> void:
         var message_color := Color("#b8f5d9") if fits else Color("#ffc0c0")
         var scale_factor := tile_size.y / TILE_H
         draw_string(ThemeDB.fallback_font, hover_center + Vector2(-78 * scale_factor, 54 * scale_factor), message, HORIZONTAL_ALIGNMENT_CENTER, 156 * scale_factor, 10, message_color)
-    draw_string(ThemeDB.fallback_font, Vector2(24, 28), "PLANTA INDUSTRIAL · %s" % GameState.facility.get("name", "Unidade"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#b4c9df"))
-    draw_string(ThemeDB.fallback_font, Vector2(24, size.y - 22), "Clique em um equipamento para inspecionar · escolha uma máquina ao lado para construir", HORIZONTAL_ALIGNMENT_LEFT, size.x - 48, 10, Color("#71879f"))
+    var board_title := "CHÃO DE FÁBRICA" if live_view else "PLANTA INDUSTRIAL"
+    var board_hint := "Funcionários aparecem junto ao posto da sua especialidade · selecione uma máquina para inspecionar" if live_view else "Clique em um equipamento para inspecionar · escolha uma máquina ao lado para construir"
+    draw_string(ThemeDB.fallback_font, Vector2(24, 28), "%s · %s" % [board_title, GameState.facility.get("name", "Unidade")], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#b4c9df"))
+    draw_string(ThemeDB.fallback_font, Vector2(24, size.y - 22), board_hint, HORIZONTAL_ALIGNMENT_LEFT, size.x - 48, 10, Color("#71879f"))
 
 func _draw_machine(machine: Dictionary) -> void:
     var definition: Dictionary = ContentDB.get_item("machines", str(machine.get("machine_id", "")))
@@ -126,6 +131,58 @@ func _draw_machine(machine: Dictionary) -> void:
         var selection_alpha := 0.72 + (sin(animation_time * 4.5) + 1.0) * 0.12
         draw_polyline(PackedVector2Array([top_point + Vector2(0, -3 * scale_factor), right_point + Vector2(0, -3 * scale_factor), bottom_point + Vector2(0, -3 * scale_factor), left_point + Vector2(0, -3 * scale_factor), top_point + Vector2(0, -3 * scale_factor)]), Color(0.94, 0.80, 0.46, selection_alpha), 2.5 * scale_factor, true)
 
+
+func _draw_employees() -> void:
+    var role_slots: Dictionary = {}
+    var tile_size := _tile_dimensions()
+    var scale_factor := tile_size.y / TILE_H
+    for employee: Dictionary in GameState.staff:
+        var role_id := str(employee.get("role", ""))
+        var matching_machines: Array = []
+        for machine: Dictionary in GameState.machines:
+            var definition: Dictionary = ContentDB.get_item("machines", str(machine.get("machine_id", "")))
+            if str(definition.get("staff_role", "")) == role_id:
+                matching_machines.append(machine)
+        if matching_machines.is_empty():
+            continue
+
+        var slot := int(role_slots.get(role_id, 0))
+        role_slots[role_id] = slot + 1
+        var station: Dictionary = matching_machines[slot % matching_machines.size()]
+        var x: int = int(station.get("x", 0))
+        var y: int = int(station.get("y", 0))
+        var active := not str(station.get("assigned_order", "")).is_empty()
+        var phase := animation_time * (3.2 if active else 1.25) + float(slot) * 1.7 + float(x + y)
+        var bob := sin(phase) * (2.2 if active else 0.8) * scale_factor
+        var position := _grid_to_screen(x, y) + Vector2(tile_size.x * 0.38, tile_size.y * 0.72 - bob)
+        position += Vector2(float(slot) * 12.0 * scale_factor, 0.0)
+
+        var uniform := Color("#7faee2")
+        match role_id:
+            "operator": uniform = Color("#61b7c4")
+            "finisher": uniform = Color("#b18cdb")
+            "logistics": uniform = Color("#7fbd91")
+            "cutter": uniform = Color("#d69b69")
+            "quality": uniform = Color("#d58ba7")
+            "maintenance": uniform = Color("#d1b66f")
+            "sales": uniform = Color("#8da4c9")
+
+        draw_circle(position + Vector2(0, 12.0 * scale_factor), 6.0 * scale_factor, Color(0.0, 0.0, 0.0, 0.26))
+        var body := PackedVector2Array([
+            position + Vector2(-4.5, 1.0) * scale_factor,
+            position + Vector2(4.5, 1.0) * scale_factor,
+            position + Vector2(5.5, 11.5) * scale_factor,
+            position + Vector2(-5.5, 11.5) * scale_factor
+        ])
+        draw_colored_polygon(body, uniform.darkened(0.12))
+        draw_circle(position + Vector2(0, -3.0) * scale_factor, 4.0 * scale_factor, Color("#e7c6a6"))
+        draw_arc(position + Vector2(0, -3.0) * scale_factor, 4.0 * scale_factor, PI, TAU, 10, uniform.darkened(0.35), 1.8 * scale_factor)
+        draw_line(position + Vector2(-3.5, 5.0) * scale_factor, position + Vector2(-7.0, 9.0) * scale_factor, uniform, 2.0 * scale_factor, true)
+        draw_line(position + Vector2(3.5, 5.0) * scale_factor, position + Vector2(7.0, 9.0) * scale_factor, uniform, 2.0 * scale_factor, true)
+        if active:
+            var pulse := 0.6 + (sin(phase * 1.8) + 1.0) * 0.18
+            draw_circle(position + Vector2(8.0, -10.0) * scale_factor, 2.5 * scale_factor, Color(0.48, 0.91, 0.72, pulse))
+
 func _tile_dimensions() -> Vector2:
     var width: float = float(GameState.facility.get("width", 8))
     var height: float = float(GameState.facility.get("height", 6))
@@ -183,7 +240,7 @@ func _gui_input(event: InputEvent) -> void:
         if cell.x < 0:
             return
         hover_cell = cell
-        if not GameState.pending_machine_id.is_empty():
+        if not GameState.pending_machine_id.is_empty() and not live_view:
             GameState.place_machine_at(cell.x, cell.y)
         else:
             var selected := _find_machine_at(cell.x, cell.y)
