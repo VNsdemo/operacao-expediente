@@ -14,7 +14,7 @@ class TutorialAndJuiceContractTests(unittest.TestCase):
         self.assertIn('config.save("user://tutorial.cfg")', MAIN)
 
     def test_tutorial_is_short_and_teaches_the_real_game_loop(self):
-        steps = MAIN.split("const TUTORIAL_STEPS := [", 1)[1].split("\\n]", 1)[0]
+        steps = MAIN.split("const TUTORIAL_STEPS := [", 1)[1].split("\n]", 1)[0]
         self.assertEqual(steps.count('{"title"'), 4)
         self.assertIn("produção acontece automaticamente", steps)
         self.assertIn('"page":"floor"', steps)
