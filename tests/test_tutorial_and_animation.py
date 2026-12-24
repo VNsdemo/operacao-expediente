@@ -13,9 +13,31 @@ class TutorialAndJuiceContractTests(unittest.TestCase):
         self.assertIn('tutorial_button.text = "▶  Ajuda e tutorial"', MAIN)
         self.assertIn('config.save("user://tutorial.cfg")', MAIN)
 
-    def test_tutorial_covers_core_management_pages(self):
-        for page in ["overview", "production", "factory", "staff", "research", "market", "finance"]:
-            self.assertIn('"page":"%s"' % page, MAIN)
+    def test_tutorial_is_short_and_teaches_the_real_game_loop(self):
+        steps = MAIN.split("const TUTORIAL_STEPS := [", 1)[1].split("\\n]", 1)[0]
+        self.assertEqual(steps.count('{"title"'), 4)
+        self.assertIn("produção acontece automaticamente", steps)
+        self.assertIn('"page":"floor"', steps)
+        self.assertIn("1×", steps)
+
+    def test_live_floor_page_is_available_and_refreshes(self):
+        self.assertIn('"id":"floor"', MAIN)
+        self.assertIn('"floor": _build_live_floor()', MAIN)
+        self.assertIn("func _build_live_floor()", MAIN)
+        self.assertIn('"overview", "floor", "production"', MAIN)
+
+    def test_home_screen_has_a_clear_next_action(self):
+        self.assertIn("func _build_next_action_panel()", MAIN)
+        self.assertIn("func _recommended_action()", MAIN)
+        self.assertIn("A produção roda sozinha", MAIN)
+        self.assertIn('_navigate.bind("floor")', MAIN)
+
+    def test_live_floor_explains_machines_and_staff(self):
+        self.assertIn("EQUIPE NO TURNO", MAIN)
+        self.assertIn("ESTAÇÕES DE TRABALHO", MAIN)
+        self.assertIn("PRÓXIMO PASSO", MAIN)
+        self.assertIn("func _draw_employees()", BOARD)
+        self.assertIn("var live_view := false", BOARD)
 
     def test_tutorial_pauses_and_restores_simulation(self):
         self.assertIn("tutorial_previous_speed = float(GameState.simulation_speed)", MAIN)
