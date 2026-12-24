@@ -865,6 +865,38 @@ func _on_notification(title: String, message: String, kind: String) -> void:
 	elif kind == "info":
 		color = Color("#8eb9ec")
 	_show_toast("%s · %s" % [title, message], color)
+	if kind == "success":
+		_celebrate_success()
+
+func _celebrate_success() -> void:
+	var flash := ColorRect.new()
+	flash.color = Color(0.36, 0.78, 0.63, 0.13)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	flash.z_index = 70
+	add_child(flash)
+	var flash_tween := create_tween()
+	flash_tween.tween_property(flash, "color:a", 0.0, 0.42)
+	flash_tween.tween_callback(flash.queue_free)
+
+	for index: int in range(14):
+		var spark := Label.new()
+		spark.text = "✦" if index % 3 == 0 else "·"
+		spark.add_theme_font_size_override("font_size", 12 + (index % 3) * 5)
+		spark.add_theme_color_override("font_color", Color("#8ce2bd") if index % 2 == 0 else Color("#f2d48c"))
+		spark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		spark.z_index = 71
+		spark.position = Vector2(size.x * 0.5 + randf_range(-150.0, 150.0), size.y * 0.48 + randf_range(-35.0, 35.0))
+		add_child(spark)
+		var target := spark.position + Vector2(randf_range(-75.0, 75.0), randf_range(-85.0, -25.0))
+		var duration := randf_range(0.48, 0.82)
+		var spark_tween := create_tween()
+		spark_tween.set_parallel(true)
+		spark_tween.tween_property(spark, "position", target, duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		spark_tween.tween_property(spark, "modulate:a", 0.0, duration)
+		spark_tween.tween_property(spark, "rotation", randf_range(-1.2, 1.2), duration)
+		spark_tween.tween_property(spark, "scale", Vector2(0.35, 0.35), duration)
+		spark_tween.chain().tween_callback(spark.queue_free)
 
 func _show_toast(message: String, color: Color) -> void:
 	if is_instance_valid(toast_label):
