@@ -1,0 +1,187 @@
+extends Control
+
+signal machine_selected(instance_id: String)
+
+const TILE_W := 88.0
+const TILE_H := 44.0
+var hover_cell := Vector2i(-1, -1)
+var selected_instance_id := ""
+var redraw_timer := 0.0
+
+func _ready() -> void:
+    mouse_filter = Control.MOUSE_FILTER_STOP
+    custom_minimum_size = Vector2(740, 520)
+    GameState.state_changed.connect(_on_state_changed)
+    queue_redraw()
+
+func _process(delta: float) -> void:
+    redraw_timer += delta
+    if redraw_timer >= 0.7:
+        redraw_timer = 0.0
+        queue_redraw()
+
+func _on_state_changed() -> void:
+    queue_redraw()
+
+func _draw() -> void:
+    draw_rect(Rect2(Vector2.ZERO, size), Color("#0d1725"), true)
+    var width: int = int(GameState.facility.get("width", 8))
+    var height: int = int(GameState.facility.get("height", 6))
+    for y: int in range(height):
+        for x: int in range(width):
+            var center := _grid_to_screen(x, y)
+            var diamond := _diamond(center, TILE_W, TILE_H)
+            var tint := Color("#25374a") if (x + y) % 2 == 0 else Color("#213246")
+            draw_colored_polygon(diamond, tint)
+            var outline := PackedVector2Array(diamond)
+            outline.append(diamond[0])
+            draw_polyline(outline, Color("#40566d"), 1.0, true)
+            if hover_cell == Vector2i(x, y):
+                draw_colored_polygon(diamond, Color(0.30, 0.58, 0.84, 0.22))
+                draw_polyline(outline, Color("#72b5ec"), 2.2, true)
+    for machine: Dictionary in GameState.machines:
+        _draw_machine(machine)
+    if not GameState.pending_machine_id.is_empty() and hover_cell.x >= 0:
+        var preview_definition: Dictionary = ContentDB.get_item("machines", GameState.pending_machine_id)
+        var preview_size: Array = preview_definition.get("size", [1, 1])
+        var preview_w: int = maxi(1, int(preview_size[0]))
+        var preview_h: int = maxi(1, int(preview_size[1]))
+        var fits := _can_preview_placement(hover_cell.x, hover_cell.y, preview_w, preview_h)
+        var preview_color := Color(0.26, 0.73, 0.53, 0.26) if fits else Color(0.88, 0.30, 0.30, 0.28)
+        for py: int in range(preview_h):
+            for px: int in range(preview_w):
+                var preview_center := _grid_to_screen(hover_cell.x + px, hover_cell.y + py)
+                draw_colored_polygon(_diamond(preview_center, TILE_W, TILE_H), preview_color)
+        var hover_center := _grid_to_screen(hover_cell.x, hover_cell.y)
+        var message := "CLIQUE PARA INSTALAR" if fits else "ÁREA INDISPONÍVEL"
+        var message_color := Color("#b8f5d9") if fits else Color("#ffc0c0")
+        draw_string(ThemeDB.fallback_font, hover_center + Vector2(-78, 54), message, HORIZONTAL_ALIGNMENT_CENTER, 156, 10, message_color)
+    draw_string(ThemeDB.fallback_font, Vector2(24, 28), "PLANTA INDUSTRIAL · %s" % GameState.facility.get("name", "Unidade"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#b4c9df"))
+    draw_string(ThemeDB.fallback_font, Vector2(24, size.y - 22), "Clique em um equipamento para inspecionar · escolha uma máquina ao lado para construir", HORIZONTAL_ALIGNMENT_LEFT, size.x - 48, 10, Color("#71879f"))
+
+func _draw_machine(machine: Dictionary) -> void:
+    var definition: Dictionary = ContentDB.get_item("machines", str(machine.get("machine_id", "")))
+    if definition.is_empty():
+        return
+    var x: int = int(machine.get("x", 0))
+    var y: int = int(machine.get("y", 0))
+    var footprint: Array = definition.get("size", [1, 1])
+    var fw: int = maxi(1, int(footprint[0]))
+    var fh: int = maxi(1, int(footprint[1]))
+    var top_point := _grid_to_screen(x, y) + Vector2(0, -TILE_H * 0.5 - 7.0)
+    var right_point := _grid_to_screen(x + fw - 1, y) + Vector2(TILE_W * 0.5, -7.0)
+    var bottom_point := _grid_to_screen(x + fw - 1, y + fh - 1) + Vector2(0, TILE_H * 0.5 - 7.0)
+    var left_point := _grid_to_screen(x, y + fh - 1) + Vector2(-TILE_W * 0.5, -7.0)
+    var depth := 25.0
+    var top := PackedVector2Array([top_point, right_point, bottom_point, left_point])
+    var left_face := PackedVector2Array([left_point, bottom_point, bottom_point + Vector2(0, depth), left_point + Vector2(0, depth)])
+    var right_face := PackedVector2Array([bottom_point, right_point, right_point + Vector2(0, depth), bottom_point + Vector2(0, depth)])
+    var tint := Color(str(definition.get("color", "#5C82C7")))
+    var shadow := PackedVector2Array([
+        top_point + Vector2(5, depth + 8),
+        right_point + Vector2(5, depth + 8),
+        bottom_point + Vector2(5, depth + 8),
+        left_point + Vector2(5, depth + 8)
+    ])
+    draw_colored_polygon(shadow, Color(0.0, 0.0, 0.0, 0.23))
+    draw_colored_polygon(left_face, tint.darkened(0.34))
+    draw_colored_polygon(right_face, tint.darkened(0.17))
+    draw_colored_polygon(top, tint.lightened(0.10))
+    draw_polyline(PackedVector2Array([top_point, right_point, bottom_point, left_point, top_point]), tint.lightened(0.48), 1.3, true)
+    var center := (top_point + right_point + bottom_point + left_point) * 0.25
+    var glyph: String = str(definition.get("glyph", "EQ"))
+    var glyph_width := maxf(38.0, float(fw + fh) * 24.0)
+    var font_size := 10 if fw + fh <= 3 else 12
+    draw_string(ThemeDB.fallback_font, center + Vector2(-glyph_width * 0.5, 4), glyph, HORIZONTAL_ALIGNMENT_CENTER, glyph_width, font_size, Color("#f4f7fb"))
+    var condition: float = float(machine.get("condition", 100.0))
+    var status_color := Color("#68d6a1") if condition >= 55 else Color("#e8b65f") if condition >= 25 else Color("#ed7373")
+    draw_circle(center + Vector2(glyph_width * 0.38, -13), 4, status_color)
+    var level_text := "N%d" % int(machine.get("level", 1))
+    draw_string(ThemeDB.fallback_font, center + Vector2(-14, depth + 19), level_text, HORIZONTAL_ALIGNMENT_CENTER, 28, 9, Color("#aabbd0"))
+    if str(machine.get("assigned_order", "")) != "":
+        draw_circle(center + Vector2(0, -22), 4, Color("#72d8b3"))
+    if str(machine.get("id", "")) == selected_instance_id:
+        draw_polyline(PackedVector2Array([top_point + Vector2(0, -3), right_point + Vector2(0, -3), bottom_point + Vector2(0, -3), left_point + Vector2(0, -3), top_point + Vector2(0, -3)]), Color("#f0cd76"), 2.5, true)
+
+func _grid_to_screen(x: int, y: int) -> Vector2:
+    var width: int = int(GameState.facility.get("width", 8))
+    var height: int = int(GameState.facility.get("height", 6))
+    var footprint_width: float = float(width + height) * TILE_W * 0.5
+    var origin := Vector2((size.x - footprint_width) * 0.5 + float(height) * TILE_W * 0.5, 120.0)
+    return origin + Vector2(float(x - y) * TILE_W * 0.5, float(x + y) * TILE_H * 0.5)
+
+func _diamond(center: Vector2, width: float, height: float) -> PackedVector2Array:
+    return PackedVector2Array([
+        center + Vector2(0, -height * 0.5),
+        center + Vector2(width * 0.5, 0),
+        center + Vector2(0, height * 0.5),
+        center + Vector2(-width * 0.5, 0)
+    ])
+
+func _input_event_grid(event: InputEventMouseMotion) -> void:
+    var nearest := _screen_to_grid(event.position)
+    if nearest != hover_cell:
+        hover_cell = nearest
+        queue_redraw()
+
+func _screen_to_grid(position: Vector2) -> Vector2i:
+    var width: int = int(GameState.facility.get("width", 8))
+    var height: int = int(GameState.facility.get("height", 6))
+    var best := Vector2i(-1, -1)
+    var best_distance := 999999.0
+    for y: int in range(height):
+        for x: int in range(width):
+            var center := _grid_to_screen(x, y)
+            var dx: float = absf(position.x - center.x) / (TILE_W * 0.5)
+            var dy: float = absf(position.y - center.y) / (TILE_H * 0.5)
+            var distance: float = dx + dy
+            if distance < best_distance and distance <= 1.0:
+                best_distance = distance
+                best = Vector2i(x, y)
+    return best
+
+func _gui_input(event: InputEvent) -> void:
+    if event is InputEventMouseMotion:
+        _input_event_grid(event)
+    elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+        var cell := _screen_to_grid(event.position)
+        if cell.x < 0:
+            return
+        hover_cell = cell
+        if not GameState.pending_machine_id.is_empty():
+            GameState.place_machine_at(cell.x, cell.y)
+        else:
+            var selected := _find_machine_at(cell.x, cell.y)
+            if not selected.is_empty():
+                selected_instance_id = str(selected.get("id", ""))
+                machine_selected.emit(selected_instance_id)
+        queue_redraw()
+
+func _find_machine_at(x: int, y: int) -> Dictionary:
+    for machine: Dictionary in GameState.machines:
+        var definition: Dictionary = ContentDB.get_item("machines", str(machine.get("machine_id", "")))
+        var footprint: Array = definition.get("size", [1, 1])
+        var mx: int = int(machine.get("x", -1))
+        var my: int = int(machine.get("y", -1))
+        var mw: int = maxi(1, int(footprint[0]))
+        var mh: int = maxi(1, int(footprint[1]))
+        if x >= mx and x < mx + mw and y >= my and y < my + mh:
+            return machine
+    return {}
+
+func _can_preview_placement(x: int, y: int, width: int, height: int) -> bool:
+    var grid_width: int = int(GameState.facility.get("width", 8))
+    var grid_height: int = int(GameState.facility.get("height", 6))
+    if x < 0 or y < 0 or x + width > grid_width or y + height > grid_height:
+        return false
+    for machine: Dictionary in GameState.machines:
+        var definition: Dictionary = ContentDB.get_item("machines", str(machine.get("machine_id", "")))
+        var footprint: Array = definition.get("size", [1, 1])
+        var mx: int = int(machine.get("x", 0))
+        var my: int = int(machine.get("y", 0))
+        var mw: int = maxi(1, int(footprint[0]))
+        var mh: int = maxi(1, int(footprint[1]))
+        if x < mx + mw and x + width > mx and y < my + mh and y + height > my:
+            return false
+    var pending_definition: Dictionary = ContentDB.get_item("machines", GameState.pending_machine_id)
+    return float(GameState.company.get("cash", 0.0)) >= float(pending_definition.get("price", 0))

@@ -1,0 +1,10 @@
+﻿.godot/
+.import/
+.mono/
+bin/
+obj/
+logs/
+*.tmp
+*.bak
+Thumbs.db
+.DS_Store

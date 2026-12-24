@@ -1,0 +1,38 @@
+[
+  {
+    "id": "paper",
+    "name": "Papel e substratos",
+    "unit": "unidades",
+    "pack_size": 100,
+    "price": 680,
+    "starting_stock": 360,
+    "icon": "▤"
+  },
+  {
+    "id": "ink",
+    "name": "Tintas e insumos",
+    "unit": "unidades",
+    "pack_size": 100,
+    "price": 540,
+    "starting_stock": 300,
+    "icon": "◉"
+  },
+  {
+    "id": "film",
+    "name": "Filmes e laminação",
+    "unit": "unidades",
+    "pack_size": 100,
+    "price": 720,
+    "starting_stock": 180,
+    "icon": "▱"
+  },
+  {
+    "id": "adhesive",
+    "name": "Adesivos especiais",
+    "unit": "unidades",
+    "pack_size": 60,
+    "price": 820,
+    "starting_stock": 120,
+    "icon": "✳"
+  }
+]

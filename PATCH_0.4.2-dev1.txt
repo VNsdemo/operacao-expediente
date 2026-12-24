@@ -1,0 +1,16 @@
+OPERACAO EXPEDIENTE — PATCH 0.4.2-dev1
+
+Erro corrigido:
+game_state.gd, linha 134: o nome de parametro "trait" colidia com uma palavra reservada do GDScript.
+
+Correcao:
+O parametro agora se chama "employee_trait". A propriedade do funcionario continua com a chave "trait" no Dictionary, portanto a interface e os saves mantem o mesmo formato.
+
+Como aplicar:
+1. Feche a janela de execucao e o editor Godot.
+2. Extraia este ZIP para uma pasta NOVA.
+3. Abra o project.godot desta pasta no Godot 4.8.
+4. Pressione F5 para testar.
+5. Se surgir outro erro, envie uma captura do painel inferior ou rode DIAGNOSTICO_RAPIDO.bat.
+
+Nota: hotfix estatico aplicado; nao declarar como runtime validado ate executar no Godot 4.8.

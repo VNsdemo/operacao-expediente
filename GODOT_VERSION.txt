@@ -1,0 +1,4 @@
+Godot Engine 4.8 Stable
+GDScript
+Compatibility renderer (GL Compatibility)
+Target: Windows Desktop x86_64 (initial development target)

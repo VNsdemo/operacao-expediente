@@ -1,0 +1,122 @@
+[
+  {
+    "id": "first_delivery",
+    "name": "Primeiro expediente",
+    "description": "Entregue seu primeiro pedido.",
+    "metric": "orders_completed",
+    "target": 1,
+    "reward_cash": 500,
+    "reward_rp": 5,
+    "rarity": "Comum"
+  },
+  {
+    "id": "steady_flow",
+    "name": "Ritmo constante",
+    "description": "Entregue 10 pedidos.",
+    "metric": "orders_completed",
+    "target": 10,
+    "reward_cash": 1800,
+    "reward_rp": 10,
+    "rarity": "Comum"
+  },
+  {
+    "id": "production_veteran",
+    "name": "Veterano da produção",
+    "description": "Entregue 50 pedidos.",
+    "metric": "orders_completed",
+    "target": 50,
+    "reward_cash": 6500,
+    "reward_rp": 25,
+    "rarity": "Rara"
+  },
+  {
+    "id": "contractor",
+    "name": "Parceiro de confiança",
+    "description": "Conclua seu primeiro contrato especial.",
+    "metric": "contracts_completed",
+    "target": 1,
+    "reward_cash": 2500,
+    "reward_rp": 15,
+    "rarity": "Comum"
+  },
+  {
+    "id": "contract_portfolio",
+    "name": "Carteira forte",
+    "description": "Conclua cinco contratos especiais.",
+    "metric": "contracts_completed",
+    "target": 5,
+    "reward_cash": 12000,
+    "reward_rp": 35,
+    "rarity": "Épica"
+  },
+  {
+    "id": "researcher",
+    "name": "Cabeça de laboratório",
+    "description": "Desbloqueie sua primeira tecnologia.",
+    "metric": "research_count",
+    "target": 1,
+    "reward_cash": 1000,
+    "reward_rp": 10,
+    "rarity": "Comum"
+  },
+  {
+    "id": "innovation_lead",
+    "name": "Polo de inovação",
+    "description": "Desbloqueie cinco tecnologias.",
+    "metric": "research_count",
+    "target": 5,
+    "reward_cash": 8500,
+    "reward_rp": 40,
+    "rarity": "Rara"
+  },
+  {
+    "id": "team_builder",
+    "name": "Time de respeito",
+    "description": "Tenha seis funcionários na equipe.",
+    "metric": "staff_count",
+    "target": 6,
+    "reward_cash": 3000,
+    "reward_rp": 10,
+    "rarity": "Comum"
+  },
+  {
+    "id": "industrial_scale",
+    "name": "Escala industrial",
+    "description": "Instale oito máquinas.",
+    "metric": "machines_count",
+    "target": 8,
+    "reward_cash": 7000,
+    "reward_rp": 20,
+    "rarity": "Rara"
+  },
+  {
+    "id": "market_name",
+    "name": "Nome no mercado",
+    "description": "Alcance 60 pontos de reputação.",
+    "metric": "reputation",
+    "target": 60,
+    "reward_cash": 8000,
+    "reward_rp": 25,
+    "rarity": "Épica"
+  },
+  {
+    "id": "business_empire",
+    "name": "Império em construção",
+    "description": "Alcance o nível 10 da empresa.",
+    "metric": "level",
+    "target": 10,
+    "reward_cash": 25000,
+    "reward_rp": 60,
+    "rarity": "Lendária"
+  },
+  {
+    "id": "cash_reserve",
+    "name": "Caixa saudável",
+    "description": "Acumule R$ 100.000 em caixa.",
+    "metric": "cash",
+    "target": 100000,
+    "reward_cash": 9000,
+    "reward_rp": 20,
+    "rarity": "Rara"
+  }
+]

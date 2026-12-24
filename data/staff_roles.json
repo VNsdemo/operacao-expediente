@@ -1,0 +1,82 @@
+[
+  {
+    "id": "designer",
+    "name": "Arte-finalista",
+    "department": "Pré-impressão",
+    "hire_cost": 1250,
+    "wage": 225,
+    "skill_min": 48,
+    "skill_max": 86,
+    "description": "Acelera pré-impressão e reduz erros de arquivo."
+  },
+  {
+    "id": "operator",
+    "name": "Operador de impressão",
+    "department": "Impressão",
+    "hire_cost": 1500,
+    "wage": 270,
+    "skill_min": 45,
+    "skill_max": 88,
+    "description": "Aumenta o ritmo e a qualidade das impressoras."
+  },
+  {
+    "id": "finisher",
+    "name": "Acabamentista",
+    "department": "Acabamento",
+    "hire_cost": 1150,
+    "wage": 210,
+    "skill_min": 45,
+    "skill_max": 86,
+    "description": "Melhora laminação, revisão e acabamento."
+  },
+  {
+    "id": "logistics",
+    "name": "Auxiliar de expedição",
+    "department": "Logística",
+    "hire_cost": 980,
+    "wage": 185,
+    "skill_min": 45,
+    "skill_max": 84,
+    "description": "Agiliza embalagem, estoque e expedição."
+  },
+  {
+    "id": "cutter",
+    "name": "Operador de corte",
+    "department": "Corte",
+    "hire_cost": 1900,
+    "wage": 310,
+    "skill_min": 48,
+    "skill_max": 88,
+    "description": "Especialista em corte, faca e recorte de precisão."
+  },
+  {
+    "id": "quality",
+    "name": "Analista de qualidade",
+    "department": "Qualidade",
+    "hire_cost": 1750,
+    "wage": 295,
+    "skill_min": 52,
+    "skill_max": 92,
+    "description": "Reduz retrabalho e aumenta a reputação dos pedidos."
+  },
+  {
+    "id": "maintenance",
+    "name": "Técnico de manutenção",
+    "department": "Manutenção",
+    "hire_cost": 2050,
+    "wage": 330,
+    "skill_min": 50,
+    "skill_max": 90,
+    "description": "Reduz desgaste das máquinas e custo de manutenção."
+  },
+  {
+    "id": "sales",
+    "name": "Executivo comercial",
+    "department": "Comercial",
+    "hire_cost": 1650,
+    "wage": 280,
+    "skill_min": 50,
+    "skill_max": 90,
+    "description": "Aumenta a frequência de propostas e o valor dos contratos."
+  }
+]

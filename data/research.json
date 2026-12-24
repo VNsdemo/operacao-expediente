@@ -1,0 +1,130 @@
+[
+  {
+    "id": "workflow_01",
+    "name": "Fluxo padronizado",
+    "branch": "Operações",
+    "cost": 35,
+    "prerequisites": [],
+    "description": "Rotinas claras aumentam a velocidade de todas as etapas em 5%.",
+    "effect": "speed",
+    "value": 0.05,
+    "level": 1
+  },
+  {
+    "id": "ink_saving",
+    "name": "Tintas de baixo desperdício",
+    "branch": "Materiais",
+    "cost": 45,
+    "prerequisites": [],
+    "description": "Reduz o custo médio de materiais em 8%.",
+    "effect": "material_cost",
+    "value": 0.08,
+    "level": 1
+  },
+  {
+    "id": "quality_gate",
+    "name": "Portão de qualidade",
+    "branch": "Qualidade",
+    "cost": 55,
+    "prerequisites": [
+      "workflow_01"
+    ],
+    "description": "Eleva a qualidade final dos pedidos em 7%.",
+    "effect": "quality",
+    "value": 0.07,
+    "level": 2
+  },
+  {
+    "id": "preventive_maintenance",
+    "name": "Manutenção preventiva",
+    "branch": "Operações",
+    "cost": 65,
+    "prerequisites": [
+      "workflow_01"
+    ],
+    "description": "Reduz desgaste e despesas de manutenção em 15%.",
+    "effect": "maintenance",
+    "value": 0.15,
+    "level": 2
+  },
+  {
+    "id": "supplier_network",
+    "name": "Rede de fornecedores",
+    "branch": "Materiais",
+    "cost": 75,
+    "prerequisites": [
+      "ink_saving"
+    ],
+    "description": "Compras de estoque ficam 10% mais baratas.",
+    "effect": "supply_cost",
+    "value": 0.1,
+    "level": 2
+  },
+  {
+    "id": "lean_cells",
+    "name": "Células enxutas",
+    "branch": "Automação",
+    "cost": 95,
+    "prerequisites": [
+      "quality_gate"
+    ],
+    "description": "Máquinas recebem bônus de produtividade de 10%.",
+    "effect": "speed",
+    "value": 0.1,
+    "level": 3
+  },
+  {
+    "id": "predictive_ai",
+    "name": "Planejamento preditivo",
+    "branch": "Automação",
+    "cost": 120,
+    "prerequisites": [
+      "lean_cells",
+      "preventive_maintenance"
+    ],
+    "description": "A certificação dos processos aumenta a reputação da empresa em 5 pontos.",
+    "effect": "reputation",
+    "value": 5,
+    "level": 4
+  },
+  {
+    "id": "premium_materials",
+    "name": "Materiais especiais",
+    "branch": "Materiais",
+    "cost": 135,
+    "prerequisites": [
+      "supplier_network",
+      "quality_gate"
+    ],
+    "description": "Materiais especiais elevam o valor recebido nas entregas em 8%.",
+    "effect": "revenue",
+    "value": 0.08,
+    "level": 4
+  },
+  {
+    "id": "robotics_01",
+    "name": "Robótica colaborativa",
+    "branch": "Automação",
+    "cost": 180,
+    "prerequisites": [
+      "predictive_ai"
+    ],
+    "description": "Acelera as etapas de embalagem e corte em 18%.",
+    "effect": "robotics",
+    "value": 0.18,
+    "level": 5
+  },
+  {
+    "id": "market_intelligence",
+    "name": "Inteligência de mercado",
+    "branch": "Comercial",
+    "cost": 150,
+    "prerequisites": [
+      "premium_materials"
+    ],
+    "description": "Contratos especiais pagam 12% a mais.",
+    "effect": "contract_value",
+    "value": 0.12,
+    "level": 5
+  }
+]

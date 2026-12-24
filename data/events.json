@@ -1,0 +1,56 @@
+[
+  {
+    "id": "rush_week",
+    "title": "Semana de demanda aquecida",
+    "description": "O varejo está acelerando os pedidos. A entrada de trabalhos aumentou.",
+    "effect": "demand",
+    "multiplier": 1.35,
+    "duration_minutes": 360,
+    "chance": 0.2
+  },
+  {
+    "id": "energy_spike",
+    "title": "Pico no custo de energia",
+    "description": "O custo de energia sobe durante o turno. Reavalie a capacidade instalada.",
+    "effect": "energy",
+    "multiplier": 1.25,
+    "duration_minutes": 300,
+    "chance": 0.13
+  },
+  {
+    "id": "supplier_discount",
+    "title": "Feira de fornecedores",
+    "description": "Fornecedores parceiros oferecem condições especiais por tempo limitado.",
+    "effect": "supply_cost",
+    "multiplier": 0.82,
+    "duration_minutes": 360,
+    "chance": 0.17
+  },
+  {
+    "id": "quality_award",
+    "title": "Selo de excelência regional",
+    "description": "A qualidade do mercado está em evidência. Pedidos perfeitos rendem reputação extra.",
+    "effect": "quality",
+    "multiplier": 1.2,
+    "duration_minutes": 420,
+    "chance": 0.13
+  },
+  {
+    "id": "logistics_delay",
+    "title": "Atraso logístico na região",
+    "description": "O transporte ficou mais lento. Pedidos com prazo curto exigem atenção.",
+    "effect": "deadline",
+    "multiplier": 0.82,
+    "duration_minutes": 300,
+    "chance": 0.12
+  },
+  {
+    "id": "trade_fair",
+    "title": "Feira industrial",
+    "description": "Novos clientes estão procurando fornecedores. Contratos especiais aparecem com mais frequência.",
+    "effect": "contracts",
+    "multiplier": 1.4,
+    "duration_minutes": 480,
+    "chance": 0.15
+  }
+]

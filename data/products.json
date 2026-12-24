@@ -1,0 +1,222 @@
+[
+  {
+    "id": "labels_standard",
+    "name": "Rótulos comerciais",
+    "segment": "Varejo",
+    "base_reward": 1850,
+    "material_cost": 520,
+    "quantity_range": [
+      2,
+      6
+    ],
+    "route": [
+      "prepress",
+      "printing",
+      "finishing",
+      "packing"
+    ],
+    "stage_minutes": {
+      "prepress": 5,
+      "printing": 11,
+      "finishing": 6,
+      "packing": 4
+    },
+    "materials": {
+      "paper": 18,
+      "ink": 12,
+      "film": 4
+    },
+    "complexity": 1,
+    "reputation": 1,
+    "description": "Pedido recorrente de rótulos para pequenas marcas."
+  },
+  {
+    "id": "labels_premium",
+    "name": "Rótulos premium",
+    "segment": "Cosméticos",
+    "base_reward": 3400,
+    "material_cost": 980,
+    "quantity_range": [
+      2,
+      5
+    ],
+    "route": [
+      "prepress",
+      "printing",
+      "finishing",
+      "packing"
+    ],
+    "stage_minutes": {
+      "prepress": 8,
+      "printing": 17,
+      "finishing": 10,
+      "packing": 5
+    },
+    "materials": {
+      "paper": 25,
+      "ink": 22,
+      "film": 12
+    },
+    "complexity": 2,
+    "reputation": 2,
+    "description": "Rótulos com acabamento especial e maior margem."
+  },
+  {
+    "id": "large_format",
+    "name": "Lona de grande formato",
+    "segment": "Eventos",
+    "base_reward": 2850,
+    "material_cost": 820,
+    "quantity_range": [
+      1,
+      4
+    ],
+    "route": [
+      "prepress",
+      "printing",
+      "finishing",
+      "packing"
+    ],
+    "stage_minutes": {
+      "prepress": 6,
+      "printing": 15,
+      "finishing": 8,
+      "packing": 4
+    },
+    "materials": {
+      "paper": 10,
+      "ink": 20,
+      "film": 2
+    },
+    "complexity": 2,
+    "reputation": 2,
+    "description": "Materiais de comunicação visual para eventos e lojas."
+  },
+  {
+    "id": "folding_box",
+    "name": "Caixas dobráveis",
+    "segment": "Alimentos",
+    "base_reward": 4200,
+    "material_cost": 1420,
+    "quantity_range": [
+      1,
+      4
+    ],
+    "route": [
+      "prepress",
+      "printing",
+      "cutting",
+      "finishing",
+      "packing"
+    ],
+    "stage_minutes": {
+      "prepress": 9,
+      "printing": 15,
+      "cutting": 14,
+      "finishing": 9,
+      "packing": 6
+    },
+    "materials": {
+      "paper": 38,
+      "ink": 16,
+      "film": 2
+    },
+    "complexity": 3,
+    "reputation": 3,
+    "description": "Embalagens com corte especial e alto valor agregado."
+  },
+  {
+    "id": "promo_kit",
+    "name": "Kit promocional",
+    "segment": "Marketing",
+    "base_reward": 5100,
+    "material_cost": 1680,
+    "quantity_range": [
+      1,
+      3
+    ],
+    "route": [
+      "prepress",
+      "printing",
+      "finishing",
+      "packing"
+    ],
+    "stage_minutes": {
+      "prepress": 10,
+      "printing": 20,
+      "finishing": 12,
+      "packing": 9
+    },
+    "materials": {
+      "paper": 30,
+      "ink": 24,
+      "film": 10
+    },
+    "complexity": 3,
+    "reputation": 3,
+    "description": "Lote misto com materiais de campanha e acabamento premium."
+  },
+  {
+    "id": "catalog",
+    "name": "Catálogo corporativo",
+    "segment": "B2B",
+    "base_reward": 6200,
+    "material_cost": 2100,
+    "quantity_range": [
+      1,
+      2
+    ],
+    "route": [
+      "prepress",
+      "printing",
+      "finishing",
+      "packing"
+    ],
+    "stage_minutes": {
+      "prepress": 14,
+      "printing": 26,
+      "finishing": 16,
+      "packing": 9
+    },
+    "materials": {
+      "paper": 55,
+      "ink": 35,
+      "film": 0
+    },
+    "complexity": 4,
+    "reputation": 4,
+    "description": "Projeto de alto valor com revisão e acabamento cuidadosos."
+  },
+  {
+    "id": "adhesive_cut",
+    "name": "Adesivos recortados",
+    "segment": "Varejo",
+    "base_reward": 3900,
+    "material_cost": 1200,
+    "quantity_range": [
+      1,
+      5
+    ],
+    "route": [
+      "prepress",
+      "printing",
+      "cutting",
+      "packing"
+    ],
+    "stage_minutes": {
+      "prepress": 7,
+      "printing": 14,
+      "cutting": 13,
+      "packing": 5
+    },
+    "materials": {
+      "paper": 16,
+      "ink": 18,
+      "film": 4,
+      "adhesive": 8
+    },
+    "complexity": 2,
+    "reputation": 2,
+    "description": "Adesivos especiais com recorte e expedição por lote."
+  }
+]

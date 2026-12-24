@@ -1,0 +1,79 @@
+[
+  {
+    "id": "retail_wave",
+    "client": "Rede Varejista Aurora",
+    "title": "Reposição de rótulos",
+    "product_id": "labels_standard",
+    "target_quantity": 12,
+    "reward": 11800,
+    "deadline_days": 2,
+    "reputation_reward": 3,
+    "description": "Entregue 12 lotes de rótulos comerciais dentro do prazo."
+  },
+  {
+    "id": "cosmetic_launch",
+    "client": "Ateliê Botânico",
+    "title": "Lançamento da linha premium",
+    "product_id": "labels_premium",
+    "target_quantity": 8,
+    "reward": 18400,
+    "deadline_days": 3,
+    "reputation_reward": 5,
+    "description": "Um lançamento de cosméticos exige rótulos impecáveis."
+  },
+  {
+    "id": "event_season",
+    "client": "Circuito de Eventos",
+    "title": "Temporada de eventos",
+    "product_id": "large_format",
+    "target_quantity": 9,
+    "reward": 16200,
+    "deadline_days": 2,
+    "reputation_reward": 4,
+    "description": "Produza materiais de grande formato para uma sequência de eventos."
+  },
+  {
+    "id": "food_pack",
+    "client": "Sabor da Serra",
+    "title": "Embalagem de nova safra",
+    "product_id": "folding_box",
+    "target_quantity": 6,
+    "reward": 22600,
+    "deadline_days": 4,
+    "reputation_reward": 6,
+    "description": "Caixas dobráveis com corte especial e prazo apertado."
+  },
+  {
+    "id": "agency_kit",
+    "client": "Estúdio Vértice",
+    "title": "Campanha multicanal",
+    "product_id": "promo_kit",
+    "target_quantity": 5,
+    "reward": 24800,
+    "deadline_days": 4,
+    "reputation_reward": 7,
+    "description": "Kits promocionais de alto valor para uma campanha nacional."
+  },
+  {
+    "id": "corporate_catalog",
+    "client": "Grupo Horizonte",
+    "title": "Catálogo anual",
+    "product_id": "catalog",
+    "target_quantity": 3,
+    "reward": 27000,
+    "deadline_days": 5,
+    "reputation_reward": 8,
+    "description": "Um catálogo corporativo de alto padrão e revisão rigorosa."
+  },
+  {
+    "id": "adhesive_rollout",
+    "client": "Mercado Ponto Certo",
+    "title": "Adesivação de lojas",
+    "product_id": "adhesive_cut",
+    "target_quantity": 10,
+    "reward": 21900,
+    "deadline_days": 3,
+    "reputation_reward": 5,
+    "description": "Adesivos recortados para a modernização de várias unidades."
+  }
+]
