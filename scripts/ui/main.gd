@@ -23,7 +23,7 @@ const NAV_ITEMS := [
 	{"id":"research", "icon":"⚗", "label":"Pesquisa", "group":"GESTÃO"},
 	{"id":"market", "icon":"▣", "label":"Mercado & contratos", "group":"GESTÃO"},
 	{"id":"finance", "icon":"▤", "label":"Financeiro", "group":"GESTÃO"},
-	{"id":"achievements", "icon":"★", "label":"Conquistas", "group":"GESTÃO"}
+	{"id":"achievements", "icon":"★", "label":"Marcos da empresa", "group":"GESTÃO"}
 ]
 
 func _ready() -> void:
@@ -84,7 +84,7 @@ func _build_shell() -> void:
 	brand_row.add_child(brand_text)
 	brand_text.add_child(_label("OPERAÇÃO", 12, Color("#f2f6fc"), true))
 	brand_text.add_child(_label("EXPEDIENTE", 12, Color("#74a9e4"), true))
-	brand_text.add_child(_label("INDUSTRIAL TYCOON · ALPHA", 8, Color("#70839c"), true))
+	brand_text.add_child(_label("GESTÃO DE PRODUÇÃO", 8, Color("#70839c"), true))
 
 	var company_panel := PanelContainer.new()
 	company_panel.add_theme_stylebox_override("panel", _style(Color("#17263a"), Color("#30465f"), 9))
@@ -129,11 +129,11 @@ func _build_shell() -> void:
 	tip_box.add_child(_label("DICA DO GERENTE", 9, Color("#7faee4"), true))
 	tip_box.add_child(_label("Funcionários experientes aceleram as etapas. Treine a equipe antes de comprar máquinas caras.", 10, Color("#b4c5d9")))
 	var reset_button := Button.new()
-	reset_button.text = "Reiniciar campanha"
+	reset_button.text = "Reiniciar unidade"
 	reset_button.custom_minimum_size.y = 34
 	reset_button.pressed.connect(_confirm_reset)
 	side_column.add_child(reset_button)
-	side_column.add_child(_label("BUILD 0.4.2-dev · STABILIZATION\nSave local · single-player", 8, Color("#647990")))
+	side_column.add_child(_label("CENTRAL OPERACIONAL\nDados locais · unidade ativa", 8, Color("#647990")))
 
 	var right_column := VBoxContainer.new()
 	right_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -203,8 +203,8 @@ func _build_shell() -> void:
 	add_child(toast_label)
 
 	reset_dialog = ConfirmationDialog.new()
-	reset_dialog.title = "Reiniciar campanha"
-	reset_dialog.dialog_text = "Isso apagará o progresso local e começará uma nova empresa. Deseja continuar?"
+	reset_dialog.title = "Reiniciar unidade"
+	reset_dialog.dialog_text = "Isso apagará os dados locais desta unidade e criará uma nova operação. Deseja continuar?"
 	reset_dialog.confirmed.connect(_reset_company)
 	add_child(reset_dialog)
 
@@ -525,7 +525,7 @@ func _build_finance() -> void:
 		ledger.add_child(_label("Nenhuma movimentação registrada ainda.", 10, Color("#8ea3ba")))
 
 func _build_achievements() -> void:
-	_page_header("Conquistas e marcos", "Uma campanha longa tem metas além do caixa. Desbloqueie marcos e ganhe bônus permanentes.", "PROGRESSÃO · LEGADO")
+	_page_header("Indicadores e marcos", "Acompanhe metas de longo prazo, resultados acumulados e reconhecimentos da unidade.", "GESTÃO · DESEMPENHO")
 	var unlocked := GameState.unlocked_achievements.size()
 	var all := ContentDB.get_items("achievements")
 	var stats := GridContainer.new()
