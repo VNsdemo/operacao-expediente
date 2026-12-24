@@ -7,7 +7,7 @@ var current_page := "overview"
 var selected_machine_id := ""
 var page_root: VBoxContainer
 var top_cash: Label
-var top_level: Label
+var top_level_label: Label
 var top_research: Label
 var top_clock: Label
 var toast_label: Label
@@ -180,8 +180,8 @@ func _build_shell() -> void:
 	crumb_box.add_child(top_clock)
 	top_cash = _label("R$ 0", 15, Color("#79d6ac"), true)
 	top_row.add_child(_top_chip("CAIXA", top_cash))
-	top_level = _label("NÍVEL 1", 13, Color("#8eb8fa"), true)
-	top_row.add_child(_top_chip("EMPRESA", top_level))
+	top_level_label = _label("NÍVEL 1", 13, Color("#8eb8fa"), true)
+	top_row.add_child(_top_chip("EMPRESA", top_level_label))
 	top_research = _label("0 RP", 13, Color("#d4b1ff"), true)
 	top_row.add_child(_top_chip("PESQUISA", top_research))
 	var speed_box := HBoxContainer.new()
@@ -804,7 +804,7 @@ func _update_topbar() -> void:
 	if not is_instance_valid(top_cash):
 		return
 	top_cash.text = GameState.format_money(float(GameState.company.get("cash", 0)))
-	top_level.text = "NÍVEL %d" % int(GameState.company.get("level", 1))
+	top_level_label.text = "NÍVEL %d" % int(GameState.company.get("level", 1))
 	top_research.text = "%d RP" % int(GameState.company.get("research_points", 0))
 	top_clock.text = "DIA %02d · %s" % [int(GameState.company.get("day", 1)), GameState.format_clock()]
 

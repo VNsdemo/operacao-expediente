@@ -16,6 +16,8 @@ class ResponsiveLayoutContractTests(unittest.TestCase):
 
     def test_labels_have_a_minimum_width(self):
         self.assertIn("label.custom_minimum_size.x = clampf(measured_width, 56.0, 180.0)", MAIN)
+        self.assertNotIn("var top_level: Label", MAIN)
+        self.assertIn("var top_level_label: Label", MAIN)
 
     def test_grids_use_available_width(self):
         self.assertIn("func _content_columns(", MAIN)
