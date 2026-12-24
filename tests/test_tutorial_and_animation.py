@@ -32,6 +32,18 @@ class TutorialAndJuiceContractTests(unittest.TestCase):
         self.assertIn("var glow_alpha :=", BOARD)
         self.assertIn("signal_alpha :=", BOARD)
 
+    def test_success_notifications_trigger_feedback_effects(self):
+        self.assertIn('if kind == "success":', MAIN)
+        self.assertIn("func _celebrate_success()", MAIN)
+        self.assertIn('"color:a", 0.0, 0.42', MAIN)
+        self.assertIn('spark.text = "✦" if index % 3 == 0 else "·"', MAIN)
+        self.assertIn('"modulate:a", 0.0, duration', MAIN)
+
+    def test_active_machines_have_animated_work_sparks(self):
+        self.assertIn("for spark_index: int in range(3):", BOARD)
+        self.assertIn("var spark_position :=", BOARD)
+        self.assertIn("var spark_alpha :=", BOARD)
+
 
 if __name__ == "__main__":
     unittest.main()
