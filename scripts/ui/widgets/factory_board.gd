@@ -116,6 +116,11 @@ func _draw_machine(machine: Dictionary) -> void:
     if str(machine.get("assigned_order", "")) != "":
         var signal_alpha := 0.55 + (sin(animation_time * 4.0 + float(x)) + 1.0) * 0.2
         draw_circle(center + Vector2(0, -22 * scale_factor), (4.0 + sin(animation_time * 4.0) * 0.8) * scale_factor, Color(0.45, 0.91, 0.73, signal_alpha))
+        for spark_index: int in range(3):
+            var phase := animation_time * 2.4 + float(spark_index) * TAU / 3.0 + float(x + y)
+            var spark_position := center + Vector2(cos(phase) * 19.0, sin(phase * 1.35) * 8.0 - 17.0) * scale_factor
+            var spark_alpha := 0.25 + (sin(phase * 1.7) + 1.0) * 0.32
+            draw_circle(spark_position, (1.2 + spark_alpha) * scale_factor, Color(0.62, 0.94, 0.82, spark_alpha))
     if str(machine.get("id", "")) == selected_instance_id:
         draw_polyline(PackedVector2Array([top_point + Vector2(0, -3 * scale_factor), right_point + Vector2(0, -3 * scale_factor), bottom_point + Vector2(0, -3 * scale_factor), left_point + Vector2(0, -3 * scale_factor), top_point + Vector2(0, -3 * scale_factor)]), Color("#f0cd76"), 2.5 * scale_factor, true)
 
