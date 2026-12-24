@@ -133,55 +133,55 @@ func _draw_machine(machine: Dictionary) -> void:
 
 
 func _draw_employees() -> void:
-	var role_slots: Dictionary = {}
-	var tile_size := _tile_dimensions()
-	var scale_factor := tile_size.y / TILE_H
-	for employee: Dictionary in GameState.staff:
-		var role_id := str(employee.get("role", ""))
-		var matching_machines: Array = []
-		for machine: Dictionary in GameState.machines:
-			var definition: Dictionary = ContentDB.get_item("machines", str(machine.get("machine_id", "")))
-			if str(definition.get("staff_role", "")) == role_id:
-				matching_machines.append(machine)
-		if matching_machines.is_empty():
-			continue
+    var role_slots: Dictionary = {}
+    var tile_size := _tile_dimensions()
+    var scale_factor := tile_size.y / TILE_H
+    for employee: Dictionary in GameState.staff:
+        var role_id := str(employee.get("role", ""))
+        var matching_machines: Array = []
+        for machine: Dictionary in GameState.machines:
+            var definition: Dictionary = ContentDB.get_item("machines", str(machine.get("machine_id", "")))
+            if str(definition.get("staff_role", "")) == role_id:
+                matching_machines.append(machine)
+        if matching_machines.is_empty():
+            continue
 
-		var slot := int(role_slots.get(role_id, 0))
-		role_slots[role_id] = slot + 1
-		var station: Dictionary = matching_machines[slot % matching_machines.size()]
-		var x: int = int(station.get("x", 0))
-		var y: int = int(station.get("y", 0))
-		var active := not str(station.get("assigned_order", "")).is_empty()
-		var phase := animation_time * (3.2 if active else 1.25) + float(slot) * 1.7 + float(x + y)
-		var bob := sin(phase) * (2.2 if active else 0.8) * scale_factor
-		var position := _grid_to_screen(x, y) + Vector2(tile_size.x * 0.38, tile_size.y * 0.72 - bob)
-		position += Vector2(float(slot) * 12.0 * scale_factor, 0.0)
+        var slot := int(role_slots.get(role_id, 0))
+        role_slots[role_id] = slot + 1
+        var station: Dictionary = matching_machines[slot % matching_machines.size()]
+        var x: int = int(station.get("x", 0))
+        var y: int = int(station.get("y", 0))
+        var active := not str(station.get("assigned_order", "")).is_empty()
+        var phase := animation_time * (3.2 if active else 1.25) + float(slot) * 1.7 + float(x + y)
+        var bob := sin(phase) * (2.2 if active else 0.8) * scale_factor
+        var position := _grid_to_screen(x, y) + Vector2(tile_size.x * 0.38, tile_size.y * 0.72 - bob)
+        position += Vector2(float(slot) * 12.0 * scale_factor, 0.0)
 
-		var uniform := Color("#7faee2")
-		match role_id:
-			"operator": uniform = Color("#61b7c4")
-			"finisher": uniform = Color("#b18cdb")
-			"logistics": uniform = Color("#7fbd91")
-			"cutter": uniform = Color("#d69b69")
-			"quality": uniform = Color("#d58ba7")
-			"maintenance": uniform = Color("#d1b66f")
-			"sales": uniform = Color("#8da4c9")
+        var uniform := Color("#7faee2")
+        match role_id:
+            "operator": uniform = Color("#61b7c4")
+            "finisher": uniform = Color("#b18cdb")
+            "logistics": uniform = Color("#7fbd91")
+            "cutter": uniform = Color("#d69b69")
+            "quality": uniform = Color("#d58ba7")
+            "maintenance": uniform = Color("#d1b66f")
+            "sales": uniform = Color("#8da4c9")
 
-		draw_circle(position + Vector2(0, 12.0 * scale_factor), 6.0 * scale_factor, Color(0.0, 0.0, 0.0, 0.26))
-		var body := PackedVector2Array([
-			position + Vector2(-4.5, 1.0) * scale_factor,
-			position + Vector2(4.5, 1.0) * scale_factor,
-			position + Vector2(5.5, 11.5) * scale_factor,
-			position + Vector2(-5.5, 11.5) * scale_factor
-		])
-		draw_colored_polygon(body, uniform.darkened(0.12))
-		draw_circle(position + Vector2(0, -3.0) * scale_factor, 4.0 * scale_factor, Color("#e7c6a6"))
-		draw_arc(position + Vector2(0, -3.0) * scale_factor, 4.0 * scale_factor, PI, TAU, 10, uniform.darkened(0.35), 1.8 * scale_factor)
-		draw_line(position + Vector2(-3.5, 5.0) * scale_factor, position + Vector2(-7.0, 9.0) * scale_factor, uniform, 2.0 * scale_factor, true)
-		draw_line(position + Vector2(3.5, 5.0) * scale_factor, position + Vector2(7.0, 9.0) * scale_factor, uniform, 2.0 * scale_factor, true)
-		if active:
-			var pulse := 0.6 + (sin(phase * 1.8) + 1.0) * 0.18
-			draw_circle(position + Vector2(8.0, -10.0) * scale_factor, 2.5 * scale_factor, Color(0.48, 0.91, 0.72, pulse))
+        draw_circle(position + Vector2(0, 12.0 * scale_factor), 6.0 * scale_factor, Color(0.0, 0.0, 0.0, 0.26))
+        var body := PackedVector2Array([
+            position + Vector2(-4.5, 1.0) * scale_factor,
+            position + Vector2(4.5, 1.0) * scale_factor,
+            position + Vector2(5.5, 11.5) * scale_factor,
+            position + Vector2(-5.5, 11.5) * scale_factor
+        ])
+        draw_colored_polygon(body, uniform.darkened(0.12))
+        draw_circle(position + Vector2(0, -3.0) * scale_factor, 4.0 * scale_factor, Color("#e7c6a6"))
+        draw_arc(position + Vector2(0, -3.0) * scale_factor, 4.0 * scale_factor, PI, TAU, 10, uniform.darkened(0.35), 1.8 * scale_factor)
+        draw_line(position + Vector2(-3.5, 5.0) * scale_factor, position + Vector2(-7.0, 9.0) * scale_factor, uniform, 2.0 * scale_factor, true)
+        draw_line(position + Vector2(3.5, 5.0) * scale_factor, position + Vector2(7.0, 9.0) * scale_factor, uniform, 2.0 * scale_factor, true)
+        if active:
+            var pulse := 0.6 + (sin(phase * 1.8) + 1.0) * 0.18
+            draw_circle(position + Vector2(8.0, -10.0) * scale_factor, 2.5 * scale_factor, Color(0.48, 0.91, 0.72, pulse))
 
 func _tile_dimensions() -> Vector2:
     var width: float = float(GameState.facility.get("width", 8))
