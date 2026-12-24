@@ -44,6 +44,10 @@ class TutorialAndJuiceContractTests(unittest.TestCase):
         self.assertIn("var spark_position :=", BOARD)
         self.assertIn("var spark_alpha :=", BOARD)
 
+    def test_build_preview_and_selection_pulse(self):
+        self.assertIn("var preview_pulse :=", BOARD)
+        self.assertIn("var selection_alpha :=", BOARD)
+
 
 if __name__ == "__main__":
     unittest.main()
