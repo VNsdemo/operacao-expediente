@@ -25,25 +25,22 @@ var tutorial_next_button: Button
 var tutorial_is_open := false
 
 const TUTORIAL_STEPS := [
-	{"title":"Bem-vindo à sua operação", "body":"Você assumiu uma unidade industrial. Seu objetivo é transformar pedidos em entregas lucrativas: organize a produção, cuide das pessoas e mantenha o caixa saudável. Este guia rápido apresenta os setores principais.", "page":"overview"},
-	{"title":"1 · Pedidos e produção", "body":"Na Central de Produção você acompanha os pedidos, suas etapas, prazos e materiais. Priorize o que estiver perto do vencimento e mantenha insumos disponíveis para evitar paradas.", "page":"production"},
-	{"title":"2 · Sua fábrica", "body":"Na planta industrial, selecione uma máquina no catálogo e depois escolha uma célula livre para posicioná-la. Máquinas têm tamanho, custo, nível mínimo e condição: deixe espaço para crescer e lembre-se da manutenção.", "page":"factory"},
-	{"title":"3 · Pessoas fazem a diferença", "body":"Na Equipe você contrata profissionais, treina habilidades e acompanha moral e energia. Uma equipe capacitada melhora o ritmo da operação; salários e treinamento precisam caber no orçamento.", "page":"staff"},
-	{"title":"4 · Pesquisa e evolução", "body":"Pesquisa desbloqueia melhorias permanentes. Leia os pré-requisitos antes de investir seus pontos de pesquisa e escolha tecnologias que resolvam os gargalos atuais da fábrica.", "page":"research"},
-	{"title":"5 · Mercado e contratos", "body":"O mercado traz oportunidades e mudanças de demanda. Contratos podem render dinheiro e reputação, mas ocupam capacidade e têm prazo. Aceite apenas o que sua estrutura consegue entregar.", "page":"market"},
-	{"title":"6 · Caixa sob controle", "body":"No Financeiro você acompanha receitas, despesas, folha, manutenção e movimentações. O expediente fecha às 18h: reserve caixa para os custos diários antes de expandir ou comprar equipamentos.", "page":"finance"},
-	{"title":"Você está no comando", "body":"Pronto! Use os botões de velocidade para pausar ou acelerar o expediente. Explore os indicadores, conclua objetivos diários e expanda no seu ritmo. Você pode abrir este tutorial novamente pelo botão Ajuda na lateral.", "page":"overview"}
+	{"title":"Sua fábrica já está pronta", "body":"Você começa com máquinas, equipe, materiais e pedidos. A produção acontece automaticamente enquanto o relógio avança. Seu trabalho é acompanhar a operação e resolver problemas — não ligar cada máquina manualmente.", "page":"overview"},
+	{"title":"Veja tudo acontecendo", "body":"No Chão de fábrica você acompanha máquinas e funcionários. O brilho verde indica uma máquina trabalhando; clique em uma máquina no mapa para ver sua condição e o pedido em andamento.", "page":"floor"},
+	{"title":"Quando algo parar, veja o motivo", "body":"Em Pedidos você acompanha a fila. Se um pedido estiver aguardando material, abra Mercado e reponha o estoque. Se uma máquina estiver desgastada, vá em Instalações para reparar.", "page":"production"},
+	{"title":"Você controla o ritmo", "body":"No topo, Ⅱ pausa o turno; 1× é a velocidade normal; 2× e 4× aceleram. Comece em 1×, observe a fábrica e faça ajustes apenas quando aparecer um problema. Boa gestão!", "page":"overview"}
 ]
 
 const NAV_ITEMS := [
-	{"id":"overview", "icon":"⌂", "label":"Visão geral", "group":"CENTRAL"},
-	{"id":"factory", "icon":"▦", "label":"Fábrica", "group":"OPERAÇÕES"},
-	{"id":"production", "icon":"≋", "label":"Produção", "group":"OPERAÇÕES"},
+	{"id":"overview", "icon":"⌂", "label":"Início", "group":"CENTRAL"},
+	{"id":"floor", "icon":"▦", "label":"Chão de fábrica", "group":"OPERAÇÕES"},
+	{"id":"production", "icon":"≋", "label":"Pedidos", "group":"OPERAÇÕES"},
+	{"id":"factory", "icon":"⚙", "label":"Instalações", "group":"OPERAÇÕES"},
 	{"id":"staff", "icon":"♙", "label":"Equipe", "group":"GESTÃO"},
 	{"id":"research", "icon":"⚗", "label":"Pesquisa", "group":"GESTÃO"},
-	{"id":"market", "icon":"▣", "label":"Mercado & contratos", "group":"GESTÃO"},
+	{"id":"market", "icon":"▣", "label":"Mercado", "group":"GESTÃO"},
 	{"id":"finance", "icon":"▤", "label":"Financeiro", "group":"GESTÃO"},
-	{"id":"achievements", "icon":"★", "label":"Marcos da empresa", "group":"GESTÃO"}
+	{"id":"achievements", "icon":"★", "label":"Conquistas", "group":"GESTÃO"}
 ]
 
 func _ready() -> void:
@@ -286,6 +283,7 @@ func _render_page() -> void:
 		child.queue_free()
 	match current_page:
 		"overview": _build_overview()
+		"floor": _build_live_floor()
 		"factory": _build_factory()
 		"production": _build_production()
 		"staff": _build_staff()
@@ -296,7 +294,14 @@ func _render_page() -> void:
 		_: _build_overview()
 
 func _build_overview() -> void:
-	_page_header("Sua operação está crescendo.", "Acompanhe o turno, cuide dos gargalos e reinvista o lucro para ampliar a unidade.", "PAINEL DO PROPRIETÁRIO")
+	_page_header("Seu turno, sem complicação.", "A produção roda sozinha enquanto o relógio avança. Você cuida dos pedidos, materiais, equipe e máquinas.", "CENTRAL DO TURNO")
+	_build_next_action_panel()
+	var quick_links := HBoxContainer.new()
+	quick_links.add_theme_constant_override("separation", 8)
+	quick_links.add_child(_button("Ver chão de fábrica", _navigate.bind("floor")))
+	quick_links.add_child(_button("Abrir pedidos", _navigate.bind("production")))
+	quick_links.add_child(_button("Ver equipe", _navigate.bind("staff")))
+	page_root.add_child(quick_links)
 	var stats := GridContainer.new()
 	stats.columns = _content_columns(4, 210.0)
 	stats.add_theme_constant_override("h_separation", 12)
@@ -327,7 +332,7 @@ func _build_overview() -> void:
 	event_box.add_child(_label("Índice de demanda: %.0f%%" % (float(GameState.market.get("demand_index", 1.0)) * 100.0), 11, Color("#b5c7dd")))
 	event_box.add_child(_label("Índice de preço: %.0f%%" % (float(GameState.market.get("price_index", 1.0)) * 100.0), 11, Color("#b5c7dd")))
 
-	var factory_box := _section(page_root, "CHÃO DE FÁBRICA", "Acompanhe capacidade, manutenção e utilização do parque industrial.")
+	var factory_box := _section(page_root, "MÁQUINAS INSTALADAS", "Acompanhe pessoas e equipamentos ao vivo na tela Chão de fábrica.")
 	var machine_grid := GridContainer.new()
 	machine_grid.columns = _content_columns(4, 150.0)
 	machine_grid.add_theme_constant_override("h_separation", 10)
@@ -337,13 +342,154 @@ func _build_overview() -> void:
 		var label_text := "%s\nNível %d · %.0f%%" % [def.get("name", "Equipamento"), int(machine.get("level", 1)), float(machine.get("condition", 100.0))]
 		var card := _simple_card(machine_grid, label_text, Color(str(def.get("color", "#5C82C7"))))
 		card.custom_minimum_size = Vector2(0, 70)
+	factory_box.add_child(_button("Acompanhar operação ao vivo", _navigate.bind("floor")))
 
 	var log_box := _section(page_root, "REGISTRO DA OPERAÇÃO", "Acontecimentos recentes da unidade.")
 	for entry: Dictionary in GameState.operation_log.slice(0, mini(7, GameState.operation_log.size())):
 		log_box.add_child(_label("•  %s" % entry.get("message", ""), 10, Color("#a4b6cc")))
 
+
+func _build_live_floor() -> void:
+	_page_header("Chão de fábrica", "Veja a equipe nos postos, acompanhe as máquinas e descubra rapidamente onde a produção precisa de atenção.", "OPERAÇÃO AO VIVO")
+	var working_machines := 0
+	var waiting_orders := 0
+	var material_blocked := 0
+	for machine: Dictionary in GameState.machines:
+		if not str(machine.get("assigned_order", "")).is_empty():
+			working_machines += 1
+	for order: Dictionary in GameState.orders:
+		if str(order.get("status", "")) == "waiting":
+			waiting_orders += 1
+		elif str(order.get("status", "")) == "waiting_materials":
+			material_blocked += 1
+
+	var stats := GridContainer.new()
+	stats.columns = _content_columns(4, 175.0)
+	stats.add_theme_constant_override("h_separation", 10)
+	stats.add_theme_constant_override("v_separation", 10)
+	page_root.add_child(stats)
+	_stat_card(stats, "MÁQUINAS TRABALHANDO", "%d / %d" % [working_machines, GameState.machines.size()], "Atividade agora", Color("#79d4a8"))
+	_stat_card(stats, "EQUIPE", str(GameState.staff.size()), "Pessoas no turno", Color("#8eb8fa"))
+	_stat_card(stats, "PEDIDOS NA FILA", str(waiting_orders), "Aguardando uma etapa", Color("#e2bd7b"))
+	_stat_card(stats, "SEM MATERIAL", str(material_blocked), "Precisam de reposição", Color("#e49a86"))
+
+	var split: Container = VBoxContainer.new() if _is_compact_layout() else HBoxContainer.new()
+	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	split.add_theme_constant_override("separation", 14)
+	page_root.add_child(split)
+
+	var board_column := _panel(split)
+	board_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	board_column.add_child(_label("MAPA DA OPERAÇÃO", 10, Color("#8ca5c2"), true))
+	board_column.add_child(_label("Pessoas aparecem junto aos postos compatíveis. Clique em uma máquina para inspecionar.", 9, Color("#7388a2")))
+	var board = FactoryBoardScene.instantiate()
+	board.live_view = true
+	board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	board.custom_minimum_size = Vector2(0, 520)
+	board.machine_selected.connect(_on_machine_selected)
+	board_column.add_child(board)
+
+	var right := VBoxContainer.new()
+	right.custom_minimum_size.x = 0 if _is_compact_layout() else 310
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _is_compact_layout() else Control.SIZE_FILL
+	right.add_theme_constant_override("separation", 10)
+	split.add_child(right)
+
+	var selected_box := _section(right, "MÁQUINA SELECIONADA", "Clique em um equipamento no mapa.")
+	var selected: Dictionary = _find_machine(selected_machine_id)
+	if selected.is_empty():
+		selected_box.add_child(_label("Nenhuma máquina selecionada.", 10, Color("#8fa1b7")))
+	else:
+		var selected_def: Dictionary = ContentDB.get_item("machines", str(selected.get("machine_id", "")))
+		var active_order: Dictionary = _find_order(str(selected.get("assigned_order", "")))
+		selected_box.add_child(_label(str(selected_def.get("name", "Equipamento")), 13, Color("#eaf2fc"), true))
+		selected_box.add_child(_label("Condição: %.0f%% · Nível %d" % [float(selected.get("condition", 100.0)), int(selected.get("level", 1))], 9, Color("#a4b7cc")))
+		selected_box.add_child(_label("Em produção: %s" % (str(active_order.get("code", "—")) if not active_order.is_empty() else "Não"), 9, Color("#a4b7cc")))
+		selected_box.add_child(_button("Abrir manutenção e melhorias", _navigate.bind("factory")))
+
+	var people_box := _section(right, "EQUIPE NO TURNO", "Cada pessoa contribui na sua especialidade.")
+	if GameState.staff.is_empty():
+		people_box.add_child(_label("Ainda não há funcionários contratados.", 10, Color("#8fa1b7")))
+	for employee: Dictionary in GameState.staff:
+		var station: Dictionary = _machine_for_role(str(employee.get("role", "")))
+		var role: Dictionary = ContentDB.get_item("staff_roles", str(employee.get("role", "")))
+		var employee_status := "SEM POSTO"
+		var status_color := Color("#e3a283")
+		if not station.is_empty():
+			employee_status = "PRODUZINDO" if not str(station.get("assigned_order", "")).is_empty() else "AGUARDANDO"
+			status_color = Color("#79d4a8") if employee_status == "PRODUZINDO" else Color("#9bb4d0")
+		if float(employee.get("stamina", 100.0)) < 45.0:
+			employee_status = "CANSADO"
+			status_color = Color("#e2bd7b")
+		var person_row := HBoxContainer.new()
+		person_row.add_theme_constant_override("separation", 5)
+		people_box.add_child(person_row)
+		var person_details := VBoxContainer.new()
+		person_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		person_details.add_child(_label(str(employee.get("name", "Colaborador")), 10, Color("#e6eef8"), true))
+		person_details.add_child(_label("%s · Energia %.0f%%" % [role.get("name", "Função"), float(employee.get("stamina", 100.0))], 8, Color("#8298b2")))
+		person_row.add_child(person_details)
+		person_row.add_child(_label(employee_status, 8, status_color, true))
+
+	var stations_box := _section(right, "ESTAÇÕES DE TRABALHO", "Verde = em produção · azul = livre.")
+	if GameState.machines.is_empty():
+		stations_box.add_child(_label("Nenhuma máquina instalada.", 10, Color("#8fa1b7")))
+	for machine: Dictionary in GameState.machines:
+		var definition: Dictionary = ContentDB.get_item("machines", str(machine.get("machine_id", "")))
+		var assigned_order: Dictionary = _find_order(str(machine.get("assigned_order", "")))
+		var machine_status := "PRODUZINDO · %s" % assigned_order.get("code", "pedido") if not assigned_order.is_empty() else "LIVRE"
+		var machine_row := HBoxContainer.new()
+		machine_row.add_theme_constant_override("separation", 5)
+		stations_box.add_child(machine_row)
+		machine_row.add_child(_label(str(definition.get("name", "Máquina")), 9, Color("#dce7f5")))
+		_add_flex(machine_row)
+		var condition := float(machine.get("condition", 100.0))
+		var condition_color := Color("#79d4a8") if condition >= 55.0 else Color("#e2bd7b") if condition >= 25.0 else Color("#e58f91")
+		machine_row.add_child(_label("%.0f%%" % condition, 8, condition_color, true))
+		stations_box.add_child(_label(machine_status, 8, Color("#8fa5be")))
+
+	var action := _recommended_action()
+	var action_box := _section(right, "PRÓXIMO PASSO", str(action.get("detail", "")))
+	action_box.add_child(_button(str(action.get("button", "Abrir")), _navigate.bind(str(action.get("page", "overview")))))
+
+func _build_next_action_panel() -> void:
+	var action := _recommended_action()
+	var panel := _section(page_root, "O QUE FAZER AGORA", str(action.get("title", "Acompanhe a operação")))
+	panel.add_child(_label(str(action.get("detail", "")), 10, Color("#a8bbd0")))
+	panel.add_child(_button(str(action.get("button", "Ver operação")), _navigate.bind(str(action.get("page", "floor")))))
+
+func _recommended_action() -> Dictionary:
+	for machine: Dictionary in GameState.machines:
+		if float(machine.get("condition", 100.0)) < 30.0:
+			return {"title":"Uma máquina precisa de manutenção", "detail":"Há um equipamento com condição abaixo de 30%. Repare antes que ele pare a produção.", "button":"Abrir instalações", "page":"factory"}
+	for order: Dictionary in GameState.orders:
+		if str(order.get("status", "")) == "waiting_materials":
+			return {"title":"Um pedido está parado por falta de material", "detail":"Reponha os insumos no Mercado para liberar a produção.", "button":"Abrir mercado e estoque", "page":"market"}
+	var queued := 0
+	for order: Dictionary in GameState.orders:
+		if str(order.get("status", "")) == "waiting":
+			queued += 1
+	if queued > 0:
+		return {"title":"Há pedidos aguardando uma etapa", "detail":"Confira a fila, veja os prazos e priorize o trabalho mais importante.", "button":"Ver pedidos", "page":"production"}
+	return {"title":"Sua operação está rodando", "detail":"Acompanhe as máquinas e a equipe. A produção avança automaticamente enquanto o relógio está ligado.", "button":"Acompanhar ao vivo", "page":"floor"}
+
+func _find_order(order_id: String) -> Dictionary:
+	if order_id.is_empty():
+		return {}
+	for order: Dictionary in GameState.orders:
+		if str(order.get("id", "")) == order_id:
+			return order
+	return {}
+
+func _machine_for_role(role_id: String) -> Dictionary:
+	for machine: Dictionary in GameState.machines:
+		var definition: Dictionary = ContentDB.get_item("machines", str(machine.get("machine_id", "")))
+		if str(definition.get("staff_role", "")) == role_id:
+			return machine
+	return {}
+
 func _build_factory() -> void:
-	_page_header("Planta industrial", "Escolha equipamentos no catálogo e clique em uma área livre para construir a sua linha de produção.", "INFRAESTRUTURA · CONSTRUÇÃO")
+	_page_header("Instalações e máquinas", "Construa, repare e aprimore equipamentos. Para apenas acompanhar a produção, use Chão de fábrica.", "INFRAESTRUTURA · CONSTRUÇÃO")
 	var top_actions := HBoxContainer.new()
 	top_actions.add_child(_label("%s · %d × %d módulos" % [GameState.facility.get("name", "Unidade Central"), int(GameState.facility.width), int(GameState.facility.height)], 12, Color("#aabed5"), true))
 	_add_flex(top_actions)
@@ -849,7 +995,7 @@ func _set_speed(value: float) -> void:
 
 func _on_minute_advanced(day: int, minute: int) -> void:
 	_update_topbar()
-	if minute % 10 == 0 and current_page in ["overview", "production", "staff", "finance", "market"]:
+	if minute % 10 == 0 and current_page in ["overview", "floor", "production", "staff", "finance", "market"]:
 		_render_page()
 
 func _on_state_changed() -> void:
