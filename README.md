@@ -65,7 +65,7 @@ Operacao_Expediente_PC/
 
 - `docs/GUIA_GODOT_PARA_QUEM_SO_QUER_JOGAR.md`: explica a tela do Godot e as três teclas básicas, sem exigir programação.
 - `docs/PESQUISA_E_PLANO_DE_PRODUTO.md`: visão, referências, sistemas, arquitetura e roadmap.
-- `docs/STATUS_DA_BUILD_0.4.2_DEV.md`: o que foi e o que ainda não foi testado.
+- `docs/STATUS_DA_BUILD_0.4.3_DEV.md`: o que foi e o que ainda não foi testado.
 
 ## Teclas e controles
 
@@ -85,7 +85,7 @@ Operacao_Expediente_PC/
 
 - A simulação e os sistemas estão separados, mas ainda não existe pathfinding físico nem movimentação individual de funcionários.
 - A interface principal ainda está concentrada em `scripts/ui/main.gd`; a divisão em páginas menores está planejada antes de ampliar o conteúdo.
-- A execução em runtime ainda não foi validada nesta build. Consulte `docs/STATUS_DA_BUILD_0.4.2_DEV.md`.
+- A execução em runtime ainda não foi validada nesta build. Consulte `docs/STATUS_DA_BUILD_0.4.3_DEV.md`.
 - A planta isométrica ainda usa formas vetoriais provisórias; sprites e animações finais das máquinas serão criados em fases posteriores.
 - A condição das máquinas se desgasta; reparo e manutenção estão disponíveis, mas ainda não há falhas físicas com animações.
 - Não há multiplayer, contas, monetização ou mecânicas de FOMO real-time.

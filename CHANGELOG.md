@@ -1,10 +1,20 @@
 # Changelog
 
+## 0.4.3-dev — Responsive UI Stabilization (runtime validation pending)
+
+- Barra superior migrada para HFlowContainer: relógio, caixa, nível, pesquisa e velocidade reorganizam-se em linhas em vez de comprimir os rótulos.
+- Rótulos passam a declarar largura mínima baseada na métrica da fonte, impedindo que controles em HBox/VBox fiquem estreitos a ponto de quebrar texto caractere por caractere.
+- Grades de indicadores, funcionários, pesquisa, estoque e conquistas escolhem colunas conforme a largura real do conteúdo.
+- Página da fábrica muda de layout horizontal para vertical em janelas compactas; o catálogo deixa de competir horizontalmente com a planta.
+- Planta isométrica calcula o tamanho dos módulos a partir da largura disponível; removida a largura mínima rígida de 740/760 px.
+- Adicionados testes de contrato de layout, wrappers simples para PowerShell e CI com Godot 4.8 headless.
+- Não declarar como estável até o GitHub Actions concluir a importação e a inicialização, e a janela Windows ser conferida.
+
 ## 0.4.2-dev1 — Parser Hotfix (ainda não validada em runtime)
 
-- Corrigido o parâmetro `trait` da função `_employee()` em `scripts/autoload/game_state.gd`, renomeando-o para `employee_trait`. `trait` é palavra reservada no parser GDScript usado pelo projeto; a chave de dados `"trait"` foi mantida para preservar compatibilidade com os saves e com a interface.
-- Validador estático ganhou uma verificação específica para impedir que `trait` volte a ser usado como identificador de parâmetro.
-- Este hotfix resolve os erros de parser informados na linha 134/135 de `game_state.gd`; outros erros de importação/runtime ainda precisam ser verificados no Godot 4.8.
+- Corrigido o parâmetro trait da função _employee() em scripts/autoload/game_state.gd, renomeando-o para employee_trait. A chave de dados trait foi mantida para compatibilidade com saves e interface.
+- Validador estático ganhou uma verificação específica para impedir que trait volte a ser usado como identificador de parâmetro.
+- Este hotfix resolve os erros de parser informados na linha 134/135 de game_state.gd; outros erros de importação/runtime ainda precisam ser verificados no Godot 4.8.
 
 ## 0.4.2-dev — Research & Stabilization (não validada em runtime)
 
@@ -18,7 +28,7 @@
 - Laboratório de qualidade passa a melhorar a qualidade final dos pedidos.
 - Descrições de pesquisas e máquinas ajustadas para corresponder aos efeitos implementados.
 - Validador estático expandido de 211 para 222 verificações.
-- **Importante:** ainda depende de parser/importação e smoke tests reais no Godot 4.8; não é uma build de distribuição.
+- Importante: ainda depende de parser/importação e smoke tests reais no Godot 4.8; não é uma build de distribuição.
 
 ## 0.4.1 — Factory Footprint Preview
 
@@ -39,7 +49,7 @@
 - Economia diária com folha, aluguel, energia e manutenção.
 - Save JSON local com backup e autosave.
 - Efeitos sonoros e ambience industrial sintetizados para o projeto.
-- Inclusão do protótipo HTML 0.3 em `legacy/` apenas como referência histórica.
+- Inclusão do protótipo HTML 0.3 em legacy/ apenas como referência histórica.
 
 ## 0.3.0 — Browser Prototype
 

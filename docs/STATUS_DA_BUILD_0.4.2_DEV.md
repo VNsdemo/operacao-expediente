@@ -4,7 +4,7 @@
 
 O pacote 0.4.2-dev é um projeto-fonte Godot 4.8. Ele contém código GDScript, cenas, catálogos JSON, recursos visuais vetoriais e áudio. A integridade do ZIP e os catálogos foram verificados por ferramenta estática, mas isso não substitui a compilação/importação e a execução pelo Godot.
 
-O teste feito no computador do usuário mostrou uma janela de jogo preta e o painel inferior do editor indicou `Parser Error`. O texto completo do erro não ficou visível na captura porque a janela do jogo cobriu parte do depurador.
+O teste feito no computador do usuário mostrou uma janela de jogo preta e o painel inferior do editor indicou Parser Error. O texto completo do erro não ficou visível na captura porque a janela do jogo cobriu parte do depurador.
 
 ## O que foi verificado
 
@@ -24,11 +24,10 @@ O teste feito no computador do usuário mostrou uma janela de jogo preta e o pai
 
 ## Próximo bloqueio
 
-Executar `DIAGNOSTICO_RAPIDO.bat` com o Godot 4.8 aberto. O script procura o executável que já está em execução, tenta a importação headless e a inicialização headless, e grava os resultados em `logs/DIAGNOSTICO_GODOT.txt`.
+Executar DIAGNOSTICO_RAPIDO.bat com o Godot 4.8 aberto. O script procura o executável que já está em execução, tenta a importação headless e a inicialização headless, e grava os resultados em logs/DIAGNOSTICO_GODOT.txt.
 
 Só depois de analisar esse log é seguro corrigir o erro real. Não fazer mudanças aleatórias em GDScript.
 
-
 ## Hotfix 0.4.2-dev1
 
-Foi corrigida a declaração de `_employee()` em `scripts/autoload/game_state.gd`: o parâmetro `trait` passou a se chamar `employee_trait`. As mensagens `Expected parameter name`, `Expected closing ")"` e `found "trait" instead` devem desaparecer com este arquivo atualizado. Isso não comprova por si só que não existam outros erros após a importação.
+Foi corrigida a declaração de _employee() em scripts/autoload/game_state.gd: o parâmetro trait passou a se chamar employee_trait. As mensagens Expected parameter name, Expected closing ')' e found 'trait' instead devem desaparecer com esse arquivo atualizado. Isso não comprova por si só que não existam outros erros após a importação.

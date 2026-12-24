@@ -7,13 +7,14 @@ var current_page := "overview"
 var selected_machine_id := ""
 var page_root: VBoxContainer
 var top_cash: Label
-var top_level: Label
+var top_level_label: Label
 var top_research: Label
 var top_clock: Label
 var toast_label: Label
 var nav_buttons: Dictionary = {}
 var refresh_accumulator := 0.0
 var reset_dialog: ConfirmationDialog
+var _layout_signature := -1
 
 const NAV_ITEMS := [
 	{"id":"overview", "icon":"⌂", "label":"Visão geral", "group":"CENTRAL"},
@@ -23,7 +24,7 @@ const NAV_ITEMS := [
 	{"id":"research", "icon":"⚗", "label":"Pesquisa", "group":"GESTÃO"},
 	{"id":"market", "icon":"▣", "label":"Mercado & contratos", "group":"GESTÃO"},
 	{"id":"finance", "icon":"▤", "label":"Financeiro", "group":"GESTÃO"},
-	{"id":"achievements", "icon":"★", "label":"Conquistas", "group":"GESTÃO"}
+	{"id":"achievements", "icon":"★", "label":"Marcos da empresa", "group":"GESTÃO"}
 ]
 
 func _ready() -> void:
@@ -34,8 +35,10 @@ func _ready() -> void:
 	GameState.notification_added.connect(_on_notification)
 	Simulation.speed_changed.connect(_update_speed_controls)
 	Simulation.minute_advanced.connect(_on_minute_advanced)
+	resized.connect(_on_root_resized)
 	_navigate("overview")
 	_update_topbar()
+	call_deferred("_on_root_resized")
 
 func _process(delta: float) -> void:
 	refresh_accumulator += delta
@@ -61,16 +64,21 @@ func _build_shell() -> void:
 	horizontal.add_child(sidebar)
 
 	var side_margin := MarginContainer.new()
+	side_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	side_margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	side_margin.add_theme_constant_override("margin_left", 14)
 	side_margin.add_theme_constant_override("margin_right", 14)
 	side_margin.add_theme_constant_override("margin_top", 20)
 	side_margin.add_theme_constant_override("margin_bottom", 14)
 	sidebar.add_child(side_margin)
 	var side_column := VBoxContainer.new()
+	side_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	side_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	side_column.add_theme_constant_override("separation", 12)
 	side_margin.add_child(side_column)
 
 	var brand_row := HBoxContainer.new()
+	brand_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	brand_row.add_theme_constant_override("separation", 10)
 	side_column.add_child(brand_row)
 	var logo := TextureRect.new()
@@ -80,16 +88,21 @@ func _build_shell() -> void:
 	logo.texture = load("res://assets/ui/oe_logo.svg")
 	brand_row.add_child(logo)
 	var brand_text := VBoxContainer.new()
+	brand_text.custom_minimum_size.x = 148
+	brand_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	brand_text.add_theme_constant_override("separation", 1)
 	brand_row.add_child(brand_text)
 	brand_text.add_child(_label("OPERAÇÃO", 12, Color("#f2f6fc"), true))
 	brand_text.add_child(_label("EXPEDIENTE", 12, Color("#74a9e4"), true))
-	brand_text.add_child(_label("INDUSTRIAL TYCOON · ALPHA", 8, Color("#70839c"), true))
+	brand_text.add_child(_label("GESTÃO DE PRODUÇÃO", 8, Color("#70839c"), true))
 
 	var company_panel := PanelContainer.new()
+	company_panel.custom_minimum_size.x = 190
+	company_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	company_panel.add_theme_stylebox_override("panel", _style(Color("#17263a"), Color("#30465f"), 9))
 	side_column.add_child(company_panel)
 	var company_inner := VBoxContainer.new()
+	company_inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	company_inner.add_theme_constant_override("separation", 4)
 	company_inner.add_theme_constant_override("margin_left", 2)
 	company_inner.add_theme_constant_override("margin_right", 2)
@@ -129,11 +142,11 @@ func _build_shell() -> void:
 	tip_box.add_child(_label("DICA DO GERENTE", 9, Color("#7faee4"), true))
 	tip_box.add_child(_label("Funcionários experientes aceleram as etapas. Treine a equipe antes de comprar máquinas caras.", 10, Color("#b4c5d9")))
 	var reset_button := Button.new()
-	reset_button.text = "Reiniciar campanha"
+	reset_button.text = "Reiniciar unidade"
 	reset_button.custom_minimum_size.y = 34
 	reset_button.pressed.connect(_confirm_reset)
 	side_column.add_child(reset_button)
-	side_column.add_child(_label("BUILD 0.4.2-dev · STABILIZATION\nSave local · single-player", 8, Color("#647990")))
+	side_column.add_child(_label("CENTRAL OPERACIONAL\nDados locais · unidade ativa", 8, Color("#647990")))
 
 	var right_column := VBoxContainer.new()
 	right_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -142,32 +155,37 @@ func _build_shell() -> void:
 	horizontal.add_child(right_column)
 
 	var topbar := PanelContainer.new()
+	topbar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topbar.custom_minimum_size.y = 70
 	topbar.add_theme_stylebox_override("panel", _style(Color("#111d2d"), Color("#26364b"), 0))
 	right_column.add_child(topbar)
 	var top_margin := MarginContainer.new()
+	top_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_margin.add_theme_constant_override("margin_left", 24)
 	top_margin.add_theme_constant_override("margin_right", 22)
 	top_margin.add_theme_constant_override("margin_top", 10)
 	top_margin.add_theme_constant_override("margin_bottom", 10)
 	topbar.add_child(top_margin)
-	var top_row := HBoxContainer.new()
-	top_row.add_theme_constant_override("separation", 16)
+	var top_row := HFlowContainer.new()
+	top_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_row.add_theme_constant_override("h_separation", 10)
+	top_row.add_theme_constant_override("v_separation", 8)
 	top_margin.add_child(top_row)
 	var crumb_box := VBoxContainer.new()
+	crumb_box.custom_minimum_size.x = 180
 	crumb_box.add_theme_constant_override("separation", 2)
 	top_row.add_child(crumb_box)
 	crumb_box.add_child(_label("CENTRAL DE OPERAÇÕES", 8, Color("#6f89a7"), true))
 	top_clock = _label("DIA 01 · 08:00", 15, Color("#e8f0fb"), true)
 	crumb_box.add_child(top_clock)
-	_add_flex(top_row)
 	top_cash = _label("R$ 0", 15, Color("#79d6ac"), true)
 	top_row.add_child(_top_chip("CAIXA", top_cash))
-	top_level = _label("NÍVEL 1", 13, Color("#8eb8fa"), true)
-	top_row.add_child(_top_chip("EMPRESA", top_level))
+	top_level_label = _label("NÍVEL 1", 13, Color("#8eb8fa"), true)
+	top_row.add_child(_top_chip("EMPRESA", top_level_label))
 	top_research = _label("0 RP", 13, Color("#d4b1ff"), true)
 	top_row.add_child(_top_chip("PESQUISA", top_research))
 	var speed_box := HBoxContainer.new()
+	speed_box.custom_minimum_size.x = 160
 	speed_box.add_theme_constant_override("separation", 4)
 	top_row.add_child(speed_box)
 	for speed_option: Dictionary in [{"value":0.0,"text":"Ⅱ"},{"value":1.0,"text":"1×"},{"value":2.0,"text":"2×"},{"value":4.0,"text":"4×"}]:
@@ -203,13 +221,14 @@ func _build_shell() -> void:
 	add_child(toast_label)
 
 	reset_dialog = ConfirmationDialog.new()
-	reset_dialog.title = "Reiniciar campanha"
-	reset_dialog.dialog_text = "Isso apagará o progresso local e começará uma nova empresa. Deseja continuar?"
+	reset_dialog.title = "Reiniciar unidade"
+	reset_dialog.dialog_text = "Isso apagará os dados locais desta unidade e criará uma nova operação. Deseja continuar?"
 	reset_dialog.confirmed.connect(_reset_company)
 	add_child(reset_dialog)
 
 func _top_chip(caption: String, value_label: Label) -> Control:
 	var panel := PanelContainer.new()
+	panel.custom_minimum_size.x = 100
 	panel.add_theme_stylebox_override("panel", _style(Color("#17263a"), Color("#2b4058"), 8))
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 1)
@@ -250,7 +269,7 @@ func _render_page() -> void:
 func _build_overview() -> void:
 	_page_header("Sua operação está crescendo.", "Acompanhe o turno, cuide dos gargalos e reinvista o lucro para ampliar a unidade.", "PAINEL DO PROPRIETÁRIO")
 	var stats := GridContainer.new()
-	stats.columns = 4
+	stats.columns = _content_columns(4, 210.0)
 	stats.add_theme_constant_override("h_separation", 12)
 	stats.add_theme_constant_override("v_separation", 12)
 	page_root.add_child(stats)
@@ -260,7 +279,7 @@ func _build_overview() -> void:
 	_stat_card(stats, "PESQUISA", "%d RP" % int(GameState.company.research_points), "Pontos para tecnologias", Color("#c4a6f3"))
 
 	var main_grid := GridContainer.new()
-	main_grid.columns = 2
+	main_grid.columns = _content_columns(2, 340.0)
 	main_grid.add_theme_constant_override("h_separation", 14)
 	main_grid.add_theme_constant_override("v_separation", 14)
 	page_root.add_child(main_grid)
@@ -281,7 +300,7 @@ func _build_overview() -> void:
 
 	var factory_box := _section(page_root, "CHÃO DE FÁBRICA", "Acompanhe capacidade, manutenção e utilização do parque industrial.")
 	var machine_grid := GridContainer.new()
-	machine_grid.columns = 4
+	machine_grid.columns = _content_columns(4, 150.0)
 	machine_grid.add_theme_constant_override("h_separation", 10)
 	factory_box.add_child(machine_grid)
 	for machine: Dictionary in GameState.machines:
@@ -309,7 +328,9 @@ func _build_factory() -> void:
 		var cancel := _button("Cancelar construção", _cancel_build)
 		page_root.add_child(cancel)
 
-	var split := HBoxContainer.new()
+	var split: Container = VBoxContainer.new() if _is_compact_layout() else HBoxContainer.new()
+	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	split.add_theme_constant_override("separation", 14)
 	page_root.add_child(split)
 	var board_panel := _panel(split)
@@ -320,12 +341,13 @@ func _build_factory() -> void:
 	var board = FactoryBoardScene.instantiate()
 	board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	board.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	board.custom_minimum_size = Vector2(790, 560)
+	board.custom_minimum_size = Vector2(0, 520)
 	board.machine_selected.connect(_on_machine_selected)
 	board_panel.add_child(board)
 
 	var right := VBoxContainer.new()
-	right.custom_minimum_size.x = 330
+	right.custom_minimum_size.x = 0 if _is_compact_layout() else 300
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _is_compact_layout() else Control.SIZE_FILL
 	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	split.add_child(right)
 	var selected_box := _section(right, "EQUIPAMENTO SELECIONADO", "Selecione uma máquina na planta para gerenciar.")
@@ -341,7 +363,7 @@ func _build_factory() -> void:
 
 	var shop := _section(right, "CATÁLOGO DE EQUIPAMENTOS", "Novas máquinas exigem nível e investimento.")
 	var catalog_scroll := ScrollContainer.new()
-	catalog_scroll.custom_minimum_size = Vector2(0, 360)
+	catalog_scroll.custom_minimum_size = Vector2(0, 280 if _is_compact_layout() else 360)
 	catalog_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	shop.add_child(catalog_scroll)
 	var catalog := VBoxContainer.new()
@@ -367,7 +389,7 @@ func _build_factory() -> void:
 func _build_production() -> void:
 	_page_header("Central de produção", "Pedidos entram no mercado, percorrem as etapas da linha e geram receita quando são entregues.", "OPERAÇÃO · TEMPO SIMULADO")
 	var stats := GridContainer.new()
-	stats.columns = 4
+	stats.columns = _content_columns(4, 210.0)
 	stats.add_theme_constant_override("h_separation", 12)
 	page_root.add_child(stats)
 	var waiting := 0
@@ -410,7 +432,7 @@ func _build_staff() -> void:
 	for employee: Dictionary in GameState.staff:
 		total_wage += int(employee.get("wage", 0))
 	var stats := GridContainer.new()
-	stats.columns = 3
+	stats.columns = _content_columns(3, 210.0)
 	stats.add_theme_constant_override("h_separation", 12)
 	page_root.add_child(stats)
 	_stat_card(stats, "COLABORADORES", str(GameState.staff.size()), "Equipe ativa", Color("#8eb8fa"))
@@ -418,7 +440,7 @@ func _build_staff() -> void:
 	_stat_card(stats, "PRODUTIVIDADE", "%d%%" % _team_productivity(), "Média de habilidade e moral", Color("#77d2a8"))
 
 	var staff_grid := GridContainer.new()
-	staff_grid.columns = 2
+	staff_grid.columns = _content_columns(2, 320.0)
 	staff_grid.add_theme_constant_override("h_separation", 12)
 	staff_grid.add_theme_constant_override("v_separation", 12)
 	page_root.add_child(staff_grid)
@@ -427,7 +449,7 @@ func _build_staff() -> void:
 
 	var hiring := _section(page_root, "CENTRAL DE CONTRATAÇÃO", "A admissão custa caixa imediatamente; o salário é pago ao fechar cada turno.")
 	var role_grid := GridContainer.new()
-	role_grid.columns = 4
+	role_grid.columns = _content_columns(4, 225.0)
 	role_grid.add_theme_constant_override("h_separation", 10)
 	role_grid.add_theme_constant_override("v_separation", 10)
 	hiring.add_child(role_grid)
@@ -445,7 +467,7 @@ func _build_research() -> void:
 	var banner := _section(page_root, "PONTOS DE PESQUISA", "Entregas mais complexas rendem mais pontos. Pesquisas podem exigir tecnologias anteriores.")
 	banner.add_child(_label("%d RP disponíveis" % int(GameState.company.research_points), 22, Color("#c4a6f3"), true))
 	var tech_grid := GridContainer.new()
-	tech_grid.columns = 2
+	tech_grid.columns = _content_columns(2, 340.0)
 	tech_grid.add_theme_constant_override("h_separation", 12)
 	tech_grid.add_theme_constant_override("v_separation", 12)
 	page_root.add_child(tech_grid)
@@ -455,7 +477,7 @@ func _build_research() -> void:
 func _build_market() -> void:
 	_page_header("Mercado e contratos", "Compre suprimentos, aceite compromissos comerciais e aproveite as mudanças de demanda.", "COMERCIAL · SUPRIMENTOS")
 	var market_stats := GridContainer.new()
-	market_stats.columns = 3
+	market_stats.columns = _content_columns(3, 210.0)
 	market_stats.add_theme_constant_override("h_separation", 12)
 	page_root.add_child(market_stats)
 	_stat_card(market_stats, "DEMANDA", "%.0f%%" % (float(GameState.market.get("demand_index", 1.0)) * 100.0), "Volume de novos pedidos", Color("#84b6ef"))
@@ -464,7 +486,7 @@ func _build_market() -> void:
 
 	var supplies := _section(page_root, "ALMOXARIFADO", "A produção consome materiais automaticamente. Reponha o estoque antes de ficar sem insumos.")
 	var material_grid := GridContainer.new()
-	material_grid.columns = 4
+	material_grid.columns = _content_columns(4, 190.0)
 	material_grid.add_theme_constant_override("h_separation", 10)
 	supplies.add_child(material_grid)
 	for material: Dictionary in ContentDB.get_items("materials"):
@@ -475,7 +497,7 @@ func _build_market() -> void:
 		box.add_child(_button("Comprar 1 lote", _buy_material.bind(str(material.get("id", "")))))
 
 	var contracts_layout := GridContainer.new()
-	contracts_layout.columns = 2
+	contracts_layout.columns = _content_columns(2, 320.0)
 	contracts_layout.add_theme_constant_override("h_separation", 12)
 	contracts_layout.add_theme_constant_override("v_separation", 12)
 	page_root.add_child(contracts_layout)
@@ -500,7 +522,7 @@ func _build_finance() -> void:
 		var def: Dictionary = ContentDB.get_item("machines", str(machine.get("machine_id", "")))
 		total_maintenance += int(def.get("maintenance", 0))
 	var stats := GridContainer.new()
-	stats.columns = 4
+	stats.columns = _content_columns(4, 210.0)
 	stats.add_theme_constant_override("h_separation", 12)
 	page_root.add_child(stats)
 	_stat_card(stats, "SALDO", GameState.format_money(float(GameState.company.cash)), "Caixa disponível", Color("#78d5a9"))
@@ -525,17 +547,17 @@ func _build_finance() -> void:
 		ledger.add_child(_label("Nenhuma movimentação registrada ainda.", 10, Color("#8ea3ba")))
 
 func _build_achievements() -> void:
-	_page_header("Conquistas e marcos", "Uma campanha longa tem metas além do caixa. Desbloqueie marcos e ganhe bônus permanentes.", "PROGRESSÃO · LEGADO")
+	_page_header("Indicadores e marcos", "Acompanhe metas de longo prazo, resultados acumulados e reconhecimentos da unidade.", "GESTÃO · DESEMPENHO")
 	var unlocked := GameState.unlocked_achievements.size()
 	var all := ContentDB.get_items("achievements")
 	var stats := GridContainer.new()
-	stats.columns = 2
+	stats.columns = _content_columns(2, 260.0)
 	stats.add_theme_constant_override("h_separation", 12)
 	page_root.add_child(stats)
 	_stat_card(stats, "CONQUISTAS", "%d / %d" % [unlocked, all.size()], "Marcos desbloqueados", Color("#e5c57e"))
 	_stat_card(stats, "DIAS OPERADOS", str(GameState.company.days_operated), "Dias de história", Color("#8eb9ec"))
 	var grid := GridContainer.new()
-	grid.columns = 3
+	grid.columns = _content_columns(3, 250.0)
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	page_root.add_child(grid)
@@ -550,8 +572,25 @@ func _build_achievements() -> void:
 		else:
 			box.add_child(_label("BLOQUEADA", 8, Color("#6f8198"), true))
 
+func _content_columns(preferred: int, minimum_card_width: float = 220.0) -> int:
+	var available_width := maxf(280.0, size.x - 238.0 - 64.0)
+	var calculated := int(floor((available_width + 12.0) / (minimum_card_width + 12.0)))
+	return clampi(calculated, 1, preferred)
+
+func _is_compact_layout() -> bool:
+	return size.x < 1120.0
+
+func _on_root_resized() -> void:
+	var next_signature := _content_columns(4, 210.0) + (100 if _is_compact_layout() else 0)
+	if next_signature == _layout_signature:
+		return
+	_layout_signature = next_signature
+	if is_instance_valid(page_root):
+		_render_page()
+
 func _page_header(title: String, subtitle: String, eyebrow: String) -> void:
 	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 4)
 	page_root.add_child(box)
 	box.add_child(_label(eyebrow, 9, Color("#6fa5e5"), true))
@@ -571,12 +610,14 @@ func _panel(parent: Node) -> VBoxContainer:
 	panel.add_theme_stylebox_override("panel", _style(Color("#111d2d"), Color("#27384e"), 12))
 	parent.add_child(panel)
 	var margin := MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	margin.add_theme_constant_override("margin_left", 14)
 	margin.add_theme_constant_override("margin_right", 14)
 	margin.add_theme_constant_override("margin_top", 12)
 	margin.add_theme_constant_override("margin_bottom", 12)
 	panel.add_child(margin)
 	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 8)
 	margin.add_child(column)
 	return column
@@ -733,6 +774,8 @@ func _button(text_value: String, callback: Callable) -> Button:
 func _label(text_value: String, font_size: int = 11, color: Color = Color("#dce6f3"), bold: bool = false) -> Label:
 	var label := Label.new()
 	label.text = text_value
+	var measured_width := ThemeDB.fallback_font.get_string_size(text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	label.custom_minimum_size.x = clampf(measured_width, 56.0, 180.0)
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	if bold:
@@ -761,7 +804,7 @@ func _update_topbar() -> void:
 	if not is_instance_valid(top_cash):
 		return
 	top_cash.text = GameState.format_money(float(GameState.company.get("cash", 0)))
-	top_level.text = "NÍVEL %d" % int(GameState.company.get("level", 1))
+	top_level_label.text = "NÍVEL %d" % int(GameState.company.get("level", 1))
 	top_research.text = "%d RP" % int(GameState.company.get("research_points", 0))
 	top_clock.text = "DIA %02d · %s" % [int(GameState.company.get("day", 1)), GameState.format_clock()]
 

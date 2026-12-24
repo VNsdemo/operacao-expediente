@@ -10,8 +10,9 @@ var redraw_timer := 0.0
 
 func _ready() -> void:
     mouse_filter = Control.MOUSE_FILTER_STOP
-    custom_minimum_size = Vector2(740, 520)
+    custom_minimum_size = Vector2(0, 520)
     GameState.state_changed.connect(_on_state_changed)
+    resized.connect(_on_resized)
     queue_redraw()
 
 func _process(delta: float) -> void:
@@ -23,14 +24,18 @@ func _process(delta: float) -> void:
 func _on_state_changed() -> void:
     queue_redraw()
 
+func _on_resized() -> void:
+    queue_redraw()
+
 func _draw() -> void:
     draw_rect(Rect2(Vector2.ZERO, size), Color("#0d1725"), true)
     var width: int = int(GameState.facility.get("width", 8))
     var height: int = int(GameState.facility.get("height", 6))
+    var tile_size := _tile_dimensions()
     for y: int in range(height):
         for x: int in range(width):
             var center := _grid_to_screen(x, y)
-            var diamond := _diamond(center, TILE_W, TILE_H)
+            var diamond := _diamond(center, tile_size.x, tile_size.y)
             var tint := Color("#25374a") if (x + y) % 2 == 0 else Color("#213246")
             draw_colored_polygon(diamond, tint)
             var outline := PackedVector2Array(diamond)
@@ -51,11 +56,12 @@ func _draw() -> void:
         for py: int in range(preview_h):
             for px: int in range(preview_w):
                 var preview_center := _grid_to_screen(hover_cell.x + px, hover_cell.y + py)
-                draw_colored_polygon(_diamond(preview_center, TILE_W, TILE_H), preview_color)
+                draw_colored_polygon(_diamond(preview_center, tile_size.x, tile_size.y), preview_color)
         var hover_center := _grid_to_screen(hover_cell.x, hover_cell.y)
         var message := "CLIQUE PARA INSTALAR" if fits else "ÁREA INDISPONÍVEL"
         var message_color := Color("#b8f5d9") if fits else Color("#ffc0c0")
-        draw_string(ThemeDB.fallback_font, hover_center + Vector2(-78, 54), message, HORIZONTAL_ALIGNMENT_CENTER, 156, 10, message_color)
+        var scale_factor := tile_size.y / TILE_H
+        draw_string(ThemeDB.fallback_font, hover_center + Vector2(-78 * scale_factor, 54 * scale_factor), message, HORIZONTAL_ALIGNMENT_CENTER, 156 * scale_factor, 10, message_color)
     draw_string(ThemeDB.fallback_font, Vector2(24, 28), "PLANTA INDUSTRIAL · %s" % GameState.facility.get("name", "Unidade"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#b4c9df"))
     draw_string(ThemeDB.fallback_font, Vector2(24, size.y - 22), "Clique em um equipamento para inspecionar · escolha uma máquina ao lado para construir", HORIZONTAL_ALIGNMENT_LEFT, size.x - 48, 10, Color("#71879f"))
 
@@ -63,52 +69,65 @@ func _draw_machine(machine: Dictionary) -> void:
     var definition: Dictionary = ContentDB.get_item("machines", str(machine.get("machine_id", "")))
     if definition.is_empty():
         return
+    var tile_size := _tile_dimensions()
+    var scale_factor := tile_size.y / TILE_H
     var x: int = int(machine.get("x", 0))
     var y: int = int(machine.get("y", 0))
     var footprint: Array = definition.get("size", [1, 1])
     var fw: int = maxi(1, int(footprint[0]))
     var fh: int = maxi(1, int(footprint[1]))
-    var top_point := _grid_to_screen(x, y) + Vector2(0, -TILE_H * 0.5 - 7.0)
-    var right_point := _grid_to_screen(x + fw - 1, y) + Vector2(TILE_W * 0.5, -7.0)
-    var bottom_point := _grid_to_screen(x + fw - 1, y + fh - 1) + Vector2(0, TILE_H * 0.5 - 7.0)
-    var left_point := _grid_to_screen(x, y + fh - 1) + Vector2(-TILE_W * 0.5, -7.0)
-    var depth := 25.0
+    var top_point := _grid_to_screen(x, y) + Vector2(0, -tile_size.y * 0.5 - 7.0 * scale_factor)
+    var right_point := _grid_to_screen(x + fw - 1, y) + Vector2(tile_size.x * 0.5, -7.0 * scale_factor)
+    var bottom_point := _grid_to_screen(x + fw - 1, y + fh - 1) + Vector2(0, tile_size.y * 0.5 - 7.0 * scale_factor)
+    var left_point := _grid_to_screen(x, y + fh - 1) + Vector2(-tile_size.x * 0.5, -7.0 * scale_factor)
+    var depth := 25.0 * scale_factor
     var top := PackedVector2Array([top_point, right_point, bottom_point, left_point])
     var left_face := PackedVector2Array([left_point, bottom_point, bottom_point + Vector2(0, depth), left_point + Vector2(0, depth)])
     var right_face := PackedVector2Array([bottom_point, right_point, right_point + Vector2(0, depth), bottom_point + Vector2(0, depth)])
     var tint := Color(str(definition.get("color", "#5C82C7")))
     var shadow := PackedVector2Array([
-        top_point + Vector2(5, depth + 8),
-        right_point + Vector2(5, depth + 8),
-        bottom_point + Vector2(5, depth + 8),
-        left_point + Vector2(5, depth + 8)
+        top_point + Vector2(5, depth + 8 * scale_factor),
+        right_point + Vector2(5, depth + 8 * scale_factor),
+        bottom_point + Vector2(5, depth + 8 * scale_factor),
+        left_point + Vector2(5, depth + 8 * scale_factor)
     ])
     draw_colored_polygon(shadow, Color(0.0, 0.0, 0.0, 0.23))
     draw_colored_polygon(left_face, tint.darkened(0.34))
     draw_colored_polygon(right_face, tint.darkened(0.17))
     draw_colored_polygon(top, tint.lightened(0.10))
-    draw_polyline(PackedVector2Array([top_point, right_point, bottom_point, left_point, top_point]), tint.lightened(0.48), 1.3, true)
+    draw_polyline(PackedVector2Array([top_point, right_point, bottom_point, left_point, top_point]), tint.lightened(0.48), 1.3 * scale_factor, true)
     var center := (top_point + right_point + bottom_point + left_point) * 0.25
     var glyph: String = str(definition.get("glyph", "EQ"))
-    var glyph_width := maxf(38.0, float(fw + fh) * 24.0)
+    var glyph_width := maxf(30.0, float(fw + fh) * 24.0 * scale_factor)
     var font_size := 10 if fw + fh <= 3 else 12
-    draw_string(ThemeDB.fallback_font, center + Vector2(-glyph_width * 0.5, 4), glyph, HORIZONTAL_ALIGNMENT_CENTER, glyph_width, font_size, Color("#f4f7fb"))
+    draw_string(ThemeDB.fallback_font, center + Vector2(-glyph_width * 0.5, 4 * scale_factor), glyph, HORIZONTAL_ALIGNMENT_CENTER, glyph_width, font_size, Color("#f4f7fb"))
     var condition: float = float(machine.get("condition", 100.0))
     var status_color := Color("#68d6a1") if condition >= 55 else Color("#e8b65f") if condition >= 25 else Color("#ed7373")
-    draw_circle(center + Vector2(glyph_width * 0.38, -13), 4, status_color)
+    draw_circle(center + Vector2(glyph_width * 0.38, -13 * scale_factor), 4 * scale_factor, status_color)
     var level_text := "N%d" % int(machine.get("level", 1))
-    draw_string(ThemeDB.fallback_font, center + Vector2(-14, depth + 19), level_text, HORIZONTAL_ALIGNMENT_CENTER, 28, 9, Color("#aabbd0"))
+    draw_string(ThemeDB.fallback_font, center + Vector2(-14 * scale_factor, depth + 19 * scale_factor), level_text, HORIZONTAL_ALIGNMENT_CENTER, 28 * scale_factor, 9, Color("#aabbd0"))
     if str(machine.get("assigned_order", "")) != "":
-        draw_circle(center + Vector2(0, -22), 4, Color("#72d8b3"))
+        draw_circle(center + Vector2(0, -22 * scale_factor), 4 * scale_factor, Color("#72d8b3"))
     if str(machine.get("id", "")) == selected_instance_id:
-        draw_polyline(PackedVector2Array([top_point + Vector2(0, -3), right_point + Vector2(0, -3), bottom_point + Vector2(0, -3), left_point + Vector2(0, -3), top_point + Vector2(0, -3)]), Color("#f0cd76"), 2.5, true)
+        draw_polyline(PackedVector2Array([top_point + Vector2(0, -3 * scale_factor), right_point + Vector2(0, -3 * scale_factor), bottom_point + Vector2(0, -3 * scale_factor), left_point + Vector2(0, -3 * scale_factor), top_point + Vector2(0, -3 * scale_factor)]), Color("#f0cd76"), 2.5 * scale_factor, true)
+
+func _tile_dimensions() -> Vector2:
+    var width: float = float(GameState.facility.get("width", 8))
+    var height: float = float(GameState.facility.get("height", 6))
+    var base_footprint_width: float = (width + height) * TILE_W * 0.5
+    var usable_width := maxf(280.0, size.x - 64.0)
+    var scale_factor := clampf(usable_width / maxf(1.0, base_footprint_width), 0.52, 1.0)
+    return Vector2(TILE_W * scale_factor, TILE_H * scale_factor)
 
 func _grid_to_screen(x: int, y: int) -> Vector2:
     var width: int = int(GameState.facility.get("width", 8))
     var height: int = int(GameState.facility.get("height", 6))
-    var footprint_width: float = float(width + height) * TILE_W * 0.5
-    var origin := Vector2((size.x - footprint_width) * 0.5 + float(height) * TILE_W * 0.5, 120.0)
-    return origin + Vector2(float(x - y) * TILE_W * 0.5, float(x + y) * TILE_H * 0.5)
+    var tile_size := _tile_dimensions()
+    var footprint_width: float = float(width + height) * tile_size.x * 0.5
+    var scale_factor := tile_size.y / TILE_H
+    var origin_y := maxf(84.0, 120.0 * scale_factor)
+    var origin := Vector2((size.x - footprint_width) * 0.5 + float(height) * tile_size.x * 0.5, origin_y)
+    return origin + Vector2(float(x - y) * tile_size.x * 0.5, float(x + y) * tile_size.y * 0.5)
 
 func _diamond(center: Vector2, width: float, height: float) -> PackedVector2Array:
     return PackedVector2Array([
@@ -127,13 +146,14 @@ func _input_event_grid(event: InputEventMouseMotion) -> void:
 func _screen_to_grid(position: Vector2) -> Vector2i:
     var width: int = int(GameState.facility.get("width", 8))
     var height: int = int(GameState.facility.get("height", 6))
+    var tile_size := _tile_dimensions()
     var best := Vector2i(-1, -1)
     var best_distance := 999999.0
     for y: int in range(height):
         for x: int in range(width):
             var center := _grid_to_screen(x, y)
-            var dx: float = absf(position.x - center.x) / (TILE_W * 0.5)
-            var dy: float = absf(position.y - center.y) / (TILE_H * 0.5)
+            var dx: float = absf(position.x - center.x) / (tile_size.x * 0.5)
+            var dy: float = absf(position.y - center.y) / (tile_size.y * 0.5)
             var distance: float = dx + dy
             if distance < best_distance and distance <= 1.0:
                 best_distance = distance
