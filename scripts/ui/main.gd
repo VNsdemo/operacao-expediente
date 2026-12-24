@@ -15,6 +15,25 @@ var nav_buttons: Dictionary = {}
 var refresh_accumulator := 0.0
 var reset_dialog: ConfirmationDialog
 var _layout_signature := -1
+var tutorial_layer: Control
+var tutorial_index := 0
+var tutorial_previous_speed := 1.0
+var tutorial_title: Label
+var tutorial_body: Label
+var tutorial_progress: ProgressBar
+var tutorial_next_button: Button
+var tutorial_is_open := false
+
+const TUTORIAL_STEPS := [
+	{"title":"Bem-vindo à sua operação", "body":"Você assumiu uma unidade industrial. Seu objetivo é transformar pedidos em entregas lucrativas: organize a produção, cuide das pessoas e mantenha o caixa saudável. Este guia rápido apresenta os setores principais.", "page":"overview"},
+	{"title":"1 · Pedidos e produção", "body":"Na Central de Produção você acompanha os pedidos, suas etapas, prazos e materiais. Priorize o que estiver perto do vencimento e mantenha insumos disponíveis para evitar paradas.", "page":"production"},
+	{"title":"2 · Sua fábrica", "body":"Na planta industrial, selecione uma máquina no catálogo e depois escolha uma célula livre para posicioná-la. Máquinas têm tamanho, custo, nível mínimo e condição: deixe espaço para crescer e lembre-se da manutenção.", "page":"factory"},
+	{"title":"3 · Pessoas fazem a diferença", "body":"Na Equipe você contrata profissionais, treina habilidades e acompanha moral e energia. Uma equipe capacitada melhora o ritmo da operação; salários e treinamento precisam caber no orçamento.", "page":"staff"},
+	{"title":"4 · Pesquisa e evolução", "body":"Pesquisa desbloqueia melhorias permanentes. Leia os pré-requisitos antes de investir seus pontos de pesquisa e escolha tecnologias que resolvam os gargalos atuais da fábrica.", "page":"research"},
+	{"title":"5 · Mercado e contratos", "body":"O mercado traz oportunidades e mudanças de demanda. Contratos podem render dinheiro e reputação, mas ocupam capacidade e têm prazo. Aceite apenas o que sua estrutura consegue entregar.", "page":"market"},
+	{"title":"6 · Caixa sob controle", "body":"No Financeiro você acompanha receitas, despesas, folha, manutenção e movimentações. O expediente fecha às 18h: reserve caixa para os custos diários antes de expandir ou comprar equipamentos.", "page":"finance"},
+	{"title":"Você está no comando", "body":"Pronto! Use os botões de velocidade para pausar ou acelerar o expediente. Explore os indicadores, conclua objetivos diários e expanda no seu ritmo. Você pode abrir este tutorial novamente pelo botão Ajuda na lateral.", "page":"overview"}
+]
 
 const NAV_ITEMS := [
 	{"id":"overview", "icon":"⌂", "label":"Visão geral", "group":"CENTRAL"},
@@ -39,6 +58,7 @@ func _ready() -> void:
 	_navigate("overview")
 	_update_topbar()
 	call_deferred("_on_root_resized")
+	call_deferred("_start_tutorial_if_new")
 
 func _process(delta: float) -> void:
 	refresh_accumulator += delta
@@ -141,6 +161,11 @@ func _build_shell() -> void:
 	tip.add_child(tip_box)
 	tip_box.add_child(_label("DICA DO GERENTE", 9, Color("#7faee4"), true))
 	tip_box.add_child(_label("Funcionários experientes aceleram as etapas. Treine a equipe antes de comprar máquinas caras.", 10, Color("#b4c5d9")))
+	var tutorial_button := Button.new()
+	tutorial_button.text = "▶  Ajuda e tutorial"
+	tutorial_button.custom_minimum_size.y = 36
+	tutorial_button.pressed.connect(_open_tutorial)
+	side_column.add_child(tutorial_button)
 	var reset_button := Button.new()
 	reset_button.text = "Reiniciar unidade"
 	reset_button.custom_minimum_size.y = 34
@@ -248,6 +273,10 @@ func _navigate(page_id: String) -> void:
 			button.remove_theme_color_override("font_color")
 			button.remove_theme_stylebox_override("normal")
 	_render_page()
+	if is_instance_valid(page_root):
+		page_root.modulate.a = 0.0
+		var page_tween := create_tween()
+		page_tween.tween_property(page_root, "modulate:a", 1.0, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _render_page() -> void:
 	if page_root == null:
@@ -836,11 +865,49 @@ func _on_notification(title: String, message: String, kind: String) -> void:
 	elif kind == "info":
 		color = Color("#8eb9ec")
 	_show_toast("%s · %s" % [title, message], color)
+	if kind == "success":
+		_celebrate_success()
+
+func _celebrate_success() -> void:
+	var flash := ColorRect.new()
+	flash.color = Color(0.36, 0.78, 0.63, 0.13)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	flash.z_index = 70
+	add_child(flash)
+	var flash_tween := create_tween()
+	flash_tween.tween_property(flash, "color:a", 0.0, 0.42)
+	flash_tween.tween_callback(flash.queue_free)
+
+	for index: int in range(14):
+		var spark := Label.new()
+		spark.text = "✦" if index % 3 == 0 else "·"
+		spark.add_theme_font_size_override("font_size", 12 + (index % 3) * 5)
+		spark.add_theme_color_override("font_color", Color("#8ce2bd") if index % 2 == 0 else Color("#f2d48c"))
+		spark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		spark.z_index = 71
+		spark.position = Vector2(size.x * 0.5 + randf_range(-150.0, 150.0), size.y * 0.48 + randf_range(-35.0, 35.0))
+		add_child(spark)
+		var target := spark.position + Vector2(randf_range(-75.0, 75.0), randf_range(-85.0, -25.0))
+		var duration := randf_range(0.48, 0.82)
+		var spark_tween := create_tween()
+		spark_tween.set_parallel(true)
+		spark_tween.tween_property(spark, "position", target, duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		spark_tween.tween_property(spark, "modulate:a", 0.0, duration)
+		spark_tween.tween_property(spark, "rotation", randf_range(-1.2, 1.2), duration)
+		spark_tween.tween_property(spark, "scale", Vector2(0.35, 0.35), duration)
+		spark_tween.chain().tween_callback(spark.queue_free)
 
 func _show_toast(message: String, color: Color) -> void:
 	if is_instance_valid(toast_label):
 		toast_label.text = message
 		toast_label.add_theme_color_override("font_color", color)
+		toast_label.modulate.a = 0.0
+		toast_label.position = Vector2(-340, 72)
+		var toast_tween := create_tween()
+		toast_tween.set_parallel(true)
+		toast_tween.tween_property(toast_label, "modulate:a", 1.0, 0.18)
+		toast_tween.tween_property(toast_label, "position", Vector2(-340, 84), 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _begin_build(machine_id: String) -> void:
 	GameState.begin_machine_placement(machine_id)
@@ -914,3 +981,131 @@ func _reset_company() -> void:
 	Simulation.set_speed(1.0)
 	selected_machine_id = ""
 	_navigate("overview")
+
+
+func _start_tutorial_if_new() -> void:
+	var config := ConfigFile.new()
+	var load_result := config.load("user://tutorial.cfg")
+	if load_result != OK or not bool(config.get_value("tutorial", "completed", false)):
+		_open_tutorial()
+
+func _open_tutorial() -> void:
+	if tutorial_is_open:
+		return
+	tutorial_is_open = true
+	tutorial_index = 0
+	tutorial_previous_speed = float(GameState.simulation_speed)
+	Simulation.set_speed(0.0)
+	_build_tutorial_overlay()
+	_update_tutorial_step()
+
+func _build_tutorial_overlay() -> void:
+	tutorial_layer = Control.new()
+	tutorial_layer.name = "TutorialOverlay"
+	tutorial_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tutorial_layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	tutorial_layer.z_index = 100
+	add_child(tutorial_layer)
+
+	var shade := ColorRect.new()
+	shade.color = Color(0.015, 0.035, 0.065, 0.82)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tutorial_layer.add_child(shade)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.add_theme_constant_override("margin_left", 24)
+	center.add_theme_constant_override("margin_right", 24)
+	tutorial_layer.add_child(center)
+
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(540, 0)
+	card.add_theme_stylebox_override("panel", _style(Color("#14243a"), Color("#5b91c7"), 18))
+	center.add_child(card)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 22)
+	margin.add_theme_constant_override("margin_right", 22)
+	margin.add_theme_constant_override("margin_top", 22)
+	margin.add_theme_constant_override("margin_bottom", 20)
+	card.add_child(margin)
+
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 12)
+	margin.add_child(content)
+
+	content.add_child(_label("GUIA DE OPERAÇÃO  ·  PRIMEIROS PASSOS", 9, Color("#80b7ed"), true))
+	tutorial_title = _label("", 23, Color("#f2f6fc"), true)
+	tutorial_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(tutorial_title)
+	tutorial_body = _label("", 12, Color("#b8c9dc"))
+	tutorial_body.custom_minimum_size.y = 100
+	tutorial_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_child(tutorial_body)
+
+	tutorial_progress = ProgressBar.new()
+	tutorial_progress.min_value = 0
+	tutorial_progress.max_value = TUTORIAL_STEPS.size()
+	tutorial_progress.custom_minimum_size.y = 7
+	tutorial_progress.show_percentage = false
+	tutorial_progress.add_theme_stylebox_override("fill", _style(Color("#70b5ed"), Color("#70b5ed"), 5))
+	content.add_child(tutorial_progress)
+
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	content.add_child(actions)
+	var skip := Button.new()
+	skip.text = "Pular tutorial"
+	skip.custom_minimum_size = Vector2(130, 40)
+	skip.pressed.connect(_finish_tutorial.bind(false))
+	actions.add_child(skip)
+	_add_flex(actions)
+	tutorial_next_button = Button.new()
+	tutorial_next_button.text = "Próximo  →"
+	tutorial_next_button.custom_minimum_size = Vector2(150, 42)
+	tutorial_next_button.add_theme_color_override("font_color", Color("#f4f8ff"))
+	tutorial_next_button.add_theme_stylebox_override("normal", _style(Color("#28527b"), Color("#6ba9e2"), 9))
+	tutorial_next_button.pressed.connect(_advance_tutorial)
+	actions.add_child(tutorial_next_button)
+
+	card.modulate.a = 0.0
+	card.scale = Vector2(0.96, 0.96)
+	var intro_tween := create_tween()
+	intro_tween.set_parallel(true)
+	intro_tween.tween_property(card, "modulate:a", 1.0, 0.24)
+	intro_tween.tween_property(card, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func _update_tutorial_step() -> void:
+	if not is_instance_valid(tutorial_layer):
+		return
+	var step: Dictionary = TUTORIAL_STEPS[tutorial_index]
+	_navigate(str(step.get("page", "overview")))
+	tutorial_title.text = str(step.get("title", "Tutorial"))
+	tutorial_body.text = str(step.get("body", ""))
+	tutorial_progress.value = tutorial_index + 1
+	tutorial_next_button.text = "Concluir  ✓" if tutorial_index == TUTORIAL_STEPS.size() - 1 else "Próximo  →"
+
+func _advance_tutorial() -> void:
+	if tutorial_index >= TUTORIAL_STEPS.size() - 1:
+		_finish_tutorial(true)
+		return
+	tutorial_index += 1
+	_update_tutorial_step()
+	var card := tutorial_layer.get_child(1).get_child(0) as Control
+	card.modulate.a = 0.75
+	var tween := create_tween()
+	tween.tween_property(card, "modulate:a", 1.0, 0.18)
+
+func _finish_tutorial(completed: bool) -> void:
+	if not tutorial_is_open:
+		return
+	tutorial_is_open = false
+	if completed:
+		var config := ConfigFile.new()
+		config.set_value("tutorial", "completed", true)
+		config.save("user://tutorial.cfg")
+	if is_instance_valid(tutorial_layer):
+		tutorial_layer.queue_free()
+	tutorial_layer = null
+	Simulation.set_speed(tutorial_previous_speed if tutorial_previous_speed > 0.0 else 1.0)
+	_show_toast("Tutorial concluído. Boa gestão!", Color("#83d8b0")) if completed else _show_toast("Tutorial encerrado. A ajuda continua disponível.", Color("#8eb9ec"))

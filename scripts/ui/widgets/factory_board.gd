@@ -7,6 +7,7 @@ const TILE_H := 44.0
 var hover_cell := Vector2i(-1, -1)
 var selected_instance_id := ""
 var redraw_timer := 0.0
+var animation_time := 0.0
 
 func _ready() -> void:
     mouse_filter = Control.MOUSE_FILTER_STOP
@@ -17,9 +18,11 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
     redraw_timer += delta
-    if redraw_timer >= 0.7:
+    animation_time += delta
+    if redraw_timer >= 0.033:
         redraw_timer = 0.0
-        queue_redraw()
+        if not GameState.machines.is_empty() or hover_cell.x >= 0:
+            queue_redraw()
 
 func _on_state_changed() -> void:
     queue_redraw()
@@ -52,7 +55,8 @@ func _draw() -> void:
         var preview_w: int = maxi(1, int(preview_size[0]))
         var preview_h: int = maxi(1, int(preview_size[1]))
         var fits := _can_preview_placement(hover_cell.x, hover_cell.y, preview_w, preview_h)
-        var preview_color := Color(0.26, 0.73, 0.53, 0.26) if fits else Color(0.88, 0.30, 0.30, 0.28)
+        var preview_pulse := 0.18 + (sin(animation_time * 4.0) + 1.0) * 0.07
+        var preview_color := Color(0.26, 0.73, 0.53, preview_pulse) if fits else Color(0.88, 0.30, 0.30, preview_pulse + 0.04)
         for py: int in range(preview_h):
             for px: int in range(preview_w):
                 var preview_center := _grid_to_screen(hover_cell.x + px, hover_cell.y + py)
@@ -76,10 +80,12 @@ func _draw_machine(machine: Dictionary) -> void:
     var footprint: Array = definition.get("size", [1, 1])
     var fw: int = maxi(1, int(footprint[0]))
     var fh: int = maxi(1, int(footprint[1]))
-    var top_point := _grid_to_screen(x, y) + Vector2(0, -tile_size.y * 0.5 - 7.0 * scale_factor)
-    var right_point := _grid_to_screen(x + fw - 1, y) + Vector2(tile_size.x * 0.5, -7.0 * scale_factor)
-    var bottom_point := _grid_to_screen(x + fw - 1, y + fh - 1) + Vector2(0, tile_size.y * 0.5 - 7.0 * scale_factor)
-    var left_point := _grid_to_screen(x, y + fh - 1) + Vector2(-tile_size.x * 0.5, -7.0 * scale_factor)
+    var bob := sin(animation_time * 2.1 + float(x * 3 + y)) * 1.6 * scale_factor
+    var float_offset := Vector2(0, -bob)
+    var top_point := _grid_to_screen(x, y) + Vector2(0, -tile_size.y * 0.5 - 7.0 * scale_factor) + float_offset
+    var right_point := _grid_to_screen(x + fw - 1, y) + Vector2(tile_size.x * 0.5, -7.0 * scale_factor) + float_offset
+    var bottom_point := _grid_to_screen(x + fw - 1, y + fh - 1) + Vector2(0, tile_size.y * 0.5 - 7.0 * scale_factor) + float_offset
+    var left_point := _grid_to_screen(x, y + fh - 1) + Vector2(-tile_size.x * 0.5, -7.0 * scale_factor) + float_offset
     var depth := 25.0 * scale_factor
     var top := PackedVector2Array([top_point, right_point, bottom_point, left_point])
     var left_face := PackedVector2Array([left_point, bottom_point, bottom_point + Vector2(0, depth), left_point + Vector2(0, depth)])
@@ -91,12 +97,14 @@ func _draw_machine(machine: Dictionary) -> void:
         bottom_point + Vector2(5, depth + 8 * scale_factor),
         left_point + Vector2(5, depth + 8 * scale_factor)
     ])
+    var center := (top_point + right_point + bottom_point + left_point) * 0.25
+    var glow_alpha := 0.035 + (sin(animation_time * 2.6 + float(x + y)) + 1.0) * 0.025
+    draw_circle(center + Vector2(0, depth * 0.35), 23.0 * scale_factor, Color(tint.r, tint.g, tint.b, glow_alpha))
     draw_colored_polygon(shadow, Color(0.0, 0.0, 0.0, 0.23))
     draw_colored_polygon(left_face, tint.darkened(0.34))
     draw_colored_polygon(right_face, tint.darkened(0.17))
     draw_colored_polygon(top, tint.lightened(0.10))
     draw_polyline(PackedVector2Array([top_point, right_point, bottom_point, left_point, top_point]), tint.lightened(0.48), 1.3 * scale_factor, true)
-    var center := (top_point + right_point + bottom_point + left_point) * 0.25
     var glyph: String = str(definition.get("glyph", "EQ"))
     var glyph_width := maxf(30.0, float(fw + fh) * 24.0 * scale_factor)
     var font_size := 10 if fw + fh <= 3 else 12
@@ -107,9 +115,16 @@ func _draw_machine(machine: Dictionary) -> void:
     var level_text := "N%d" % int(machine.get("level", 1))
     draw_string(ThemeDB.fallback_font, center + Vector2(-14 * scale_factor, depth + 19 * scale_factor), level_text, HORIZONTAL_ALIGNMENT_CENTER, 28 * scale_factor, 9, Color("#aabbd0"))
     if str(machine.get("assigned_order", "")) != "":
-        draw_circle(center + Vector2(0, -22 * scale_factor), 4 * scale_factor, Color("#72d8b3"))
+        var signal_alpha := 0.55 + (sin(animation_time * 4.0 + float(x)) + 1.0) * 0.2
+        draw_circle(center + Vector2(0, -22 * scale_factor), (4.0 + sin(animation_time * 4.0) * 0.8) * scale_factor, Color(0.45, 0.91, 0.73, signal_alpha))
+        for spark_index: int in range(3):
+            var phase := animation_time * 2.4 + float(spark_index) * TAU / 3.0 + float(x + y)
+            var spark_position := center + Vector2(cos(phase) * 19.0, sin(phase * 1.35) * 8.0 - 17.0) * scale_factor
+            var spark_alpha := 0.25 + (sin(phase * 1.7) + 1.0) * 0.32
+            draw_circle(spark_position, (1.2 + spark_alpha) * scale_factor, Color(0.62, 0.94, 0.82, spark_alpha))
     if str(machine.get("id", "")) == selected_instance_id:
-        draw_polyline(PackedVector2Array([top_point + Vector2(0, -3 * scale_factor), right_point + Vector2(0, -3 * scale_factor), bottom_point + Vector2(0, -3 * scale_factor), left_point + Vector2(0, -3 * scale_factor), top_point + Vector2(0, -3 * scale_factor)]), Color("#f0cd76"), 2.5 * scale_factor, true)
+        var selection_alpha := 0.72 + (sin(animation_time * 4.5) + 1.0) * 0.12
+        draw_polyline(PackedVector2Array([top_point + Vector2(0, -3 * scale_factor), right_point + Vector2(0, -3 * scale_factor), bottom_point + Vector2(0, -3 * scale_factor), left_point + Vector2(0, -3 * scale_factor), top_point + Vector2(0, -3 * scale_factor)]), Color(0.94, 0.80, 0.46, selection_alpha), 2.5 * scale_factor, true)
 
 func _tile_dimensions() -> Vector2:
     var width: float = float(GameState.facility.get("width", 8))
