@@ -55,7 +55,8 @@ func _draw() -> void:
         var preview_w: int = maxi(1, int(preview_size[0]))
         var preview_h: int = maxi(1, int(preview_size[1]))
         var fits := _can_preview_placement(hover_cell.x, hover_cell.y, preview_w, preview_h)
-        var preview_color := Color(0.26, 0.73, 0.53, 0.26) if fits else Color(0.88, 0.30, 0.30, 0.28)
+        var preview_pulse := 0.18 + (sin(animation_time * 4.0) + 1.0) * 0.07
+        var preview_color := Color(0.26, 0.73, 0.53, preview_pulse) if fits else Color(0.88, 0.30, 0.30, preview_pulse + 0.04)
         for py: int in range(preview_h):
             for px: int in range(preview_w):
                 var preview_center := _grid_to_screen(hover_cell.x + px, hover_cell.y + py)
@@ -122,7 +123,8 @@ func _draw_machine(machine: Dictionary) -> void:
             var spark_alpha := 0.25 + (sin(phase * 1.7) + 1.0) * 0.32
             draw_circle(spark_position, (1.2 + spark_alpha) * scale_factor, Color(0.62, 0.94, 0.82, spark_alpha))
     if str(machine.get("id", "")) == selected_instance_id:
-        draw_polyline(PackedVector2Array([top_point + Vector2(0, -3 * scale_factor), right_point + Vector2(0, -3 * scale_factor), bottom_point + Vector2(0, -3 * scale_factor), left_point + Vector2(0, -3 * scale_factor), top_point + Vector2(0, -3 * scale_factor)]), Color("#f0cd76"), 2.5 * scale_factor, true)
+        var selection_alpha := 0.72 + (sin(animation_time * 4.5) + 1.0) * 0.12
+        draw_polyline(PackedVector2Array([top_point + Vector2(0, -3 * scale_factor), right_point + Vector2(0, -3 * scale_factor), bottom_point + Vector2(0, -3 * scale_factor), left_point + Vector2(0, -3 * scale_factor), top_point + Vector2(0, -3 * scale_factor)]), Color(0.94, 0.80, 0.46, selection_alpha), 2.5 * scale_factor, true)
 
 func _tile_dimensions() -> Vector2:
     var width: float = float(GameState.facility.get("width", 8))
