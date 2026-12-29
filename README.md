@@ -1,49 +1,34 @@
 # Operação Expediente
 
-Um tycoon/simulador de uma pequena indústria gráfica. O jogador administra a empresa por meio de decisões, contratos, compras, organização e melhorias; funcionários e gestores executam o trabalho autonomamente no espaço 3D.
+Um tycoon 3D sobre administrar uma gráfica industrial: contratar uma equipe, organizar o fluxo de materiais, cumprir pedidos e manter a operação saudável.
 
-## Estado do projeto
+## Ferramentas
 
-Este repositório começa do zero. Nenhuma cena, script, sistema ou asset de protótipos anteriores é considerado parte do jogo.
+- Unity 6.7 LTS, Editor 6000.7.1f1
+- C#
+- Universal Render Pipeline 17.7.0
+- Unity Test Framework 1.6.0
 
-**Engine:** Godot 4.8  
-**Plataforma inicial:** Windows  
-**Idioma do jogo:** Português (Brasil)
+O Editor indicado precisa estar instalado pelo Unity Hub para abrir, testar e compilar o projeto. O manifesto do Unity Package Manager fixa as dependências diretas; Packages/packages-lock.json será gerado pelo Editor no primeiro bootstrap.
 
-## Rodar no Windows
+## Abrir e validar
 
-Com Godot 4.8 instalado, abra o PowerShell na pasta do repositório e execute:
+Na raiz do repositório, execute:
 
-```powershell
-.\tools\run_local.ps1
-```
+    .\tools\unity.ps1 bootstrap
+    .\tools\unity.ps1 test
+    .\tools\unity.ps1 build
 
-O script procura o Godot instalado, baixa os dois modelos do protótipo se estiverem ausentes, importa o projeto e abre o jogo. Para indicar um executável em outro local:
+O script procura o Editor indicado no diretório padrão do Unity Hub ou no caminho definido por UNITY_EDITOR. O bootstrap cria a configuração URP e uma cena inicial vazia com câmera, iluminação e piso neutro. Essa cena confirma apenas que o projeto abre; ela ainda não é uma aprovação visual do jogo.
 
-```powershell
-.\tools\run_local.ps1 -GodotPath "C:\caminho\Godot_v4.8-stable_win64_console.exe"
-```
+## Estrutura
 
-## Primeiro protótipo
+- Assets/OperacaoExpediente/Runtime/Domain: regras e valores independentes da Unity.
+- Assets/OperacaoExpediente/Runtime/Application: coordenação dos sistemas de simulação.
+- Assets/OperacaoExpediente/Runtime/Presentation: integração com o ciclo de vida da Unity.
+- Assets/OperacaoExpediente/Editor: bootstrap e entrada de build.
+- Assets/OperacaoExpediente/Tests/EditMode: testes rápidos da lógica determinística.
+- docs: decisões de arquitetura e direção visual.
+- tools: comandos locais para importar, testar e compilar.
 
-A cena inicial valida uma célula industrial pequena: uma prensa com animação de subida/descida e uma esteira com um item de teste em movimento. Ela é apenas uma prova técnica de assets, escala, câmera e animação — ainda não representa o visual final nem o ciclo completo do jogo.
-
-## Princípios do jogo
-
-- **Gestão, não controle direto:** o jogador define prioridades e organiza a fábrica; os personagens executam tarefas autonomamente.
-- **Fluxo compreensível:** todo pedido deve mostrar etapas, responsável, máquina, progresso e motivo de bloqueio.
-- **Fábrica viva:** máquinas, materiais e trabalhadores precisam comunicar visualmente o que está acontecendo.
-- **Progressão visível:** novas máquinas, áreas, capacidade e melhorias alteram a operação e o espaço.
-- **Decisões com consequência:** preço, prazo, qualidade, manutenção, equipe e caixa se afetam mutuamente.
-- **Legibilidade antes de complexidade:** primeiro um ciclo de produção claro e divertido; depois profundidade e conteúdo.
-
-## Documentação
-
-- [Visão do jogo](docs/GAME_VISION.md)
-- [Plano de desenvolvimento](docs/ROADMAP.md)
-- [Direção de arte e critérios de assets](docs/ART_DIRECTION.md)
-- [Créditos de assets](ASSET_CREDITS.md)
-
-## Regra de qualidade
-
-Uma cena que apenas compila não está aprovada. Cada marco precisa passar por validação de execução, legibilidade e inspeção visual no jogo.
+O ponto de partida implementa o relógio de simulação e sua integração com sistemas registrados. Produção, agentes, pedidos e economia ainda não foram implementados.

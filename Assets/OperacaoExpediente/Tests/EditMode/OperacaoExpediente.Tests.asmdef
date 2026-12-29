@@ -1,0 +1,23 @@
+{
+  "name": "OperacaoExpediente.Tests",
+  "rootNamespace": "OperacaoExpediente.Tests",
+  "references": [
+    "OperacaoExpediente.Application",
+    "OperacaoExpediente.Domain",
+    "OperacaoExpediente.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "noEngineReferences": false
+}

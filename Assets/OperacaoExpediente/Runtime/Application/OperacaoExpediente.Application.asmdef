@@ -1,0 +1,16 @@
+{
+  "name": "OperacaoExpediente.Application",
+  "rootNamespace": "OperacaoExpediente.Application",
+  "references": [
+    "OperacaoExpediente.Domain"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true
+}
