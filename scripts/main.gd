@@ -77,6 +77,10 @@ func _create_production_cell() -> void:
 
 	_press_player = press.get_node_or_null("AnimationPlayer") as AnimationPlayer
 	if _press_player != null and _press_player.has_animation("ram_close") and _press_player.has_animation("ram_open"):
+		var close_clip := _press_player.get_animation("ram_close")
+		var open_clip := _press_player.get_animation("ram_open")
+		close_clip.loop_mode = Animation.LOOP_NONE
+		open_clip.loop_mode = Animation.LOOP_NONE
 		_press_player.speed_scale = 0.9
 		_run_press_cycle()
 	else:
