@@ -1,0 +1,17 @@
+# Godot generated
+.godot/
+.import/
+export.cfg
+export_presets.cfg
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local diagnostics and exports
+*.log
+diagnostico.txt
+build/
+dist/
