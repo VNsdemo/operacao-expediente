@@ -122,17 +122,19 @@ namespace OperacaoExpediente.Editor
 
         private static void EnsureFactoryScene()
         {
-            if (File.Exists(MainScenePath))
+            var isNewScene = !File.Exists(MainScenePath);
+            var scene = isNewScene
+                ? EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single)
+                : EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
+
+            if (isNewScene)
             {
-                AddSceneToBuildSettings();
-                return;
+                CreateCamera();
+                CreateKeyLight();
+                CreateNeutralFactoryFloor();
             }
 
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            CreateCamera();
-            CreateKeyLight();
-            CreateNeutralFactoryFloor();
-            new GameObject("Simulation Loop").AddComponent<SimulationLoop>();
+            EnsureFactoryRuntimeHost(scene);
 
             if (!EditorSceneManager.SaveScene(scene, MainScenePath))
             {
@@ -140,6 +142,34 @@ namespace OperacaoExpediente.Editor
             }
 
             AddSceneToBuildSettings();
+        }
+
+        private static void EnsureFactoryRuntimeHost(UnityEngine.SceneManagement.Scene scene)
+        {
+            GameObject simulationHost = null;
+            foreach (var rootObject in scene.GetRootGameObjects())
+            {
+                if (rootObject.GetComponent<SimulationLoop>() != null)
+                {
+                    simulationHost = rootObject;
+                    break;
+                }
+            }
+
+            if (simulationHost == null)
+            {
+                simulationHost = new GameObject("Factory Simulation");
+            }
+
+            if (simulationHost.GetComponent<SimulationLoop>() == null)
+            {
+                simulationHost.AddComponent<SimulationLoop>();
+            }
+
+            if (simulationHost.GetComponent<FactoryRuntime>() == null)
+            {
+                simulationHost.AddComponent<FactoryRuntime>();
+            }
         }
 
         private static void CreateCamera()

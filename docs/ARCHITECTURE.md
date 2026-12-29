@@ -1,31 +1,46 @@
-# Arquitetura inicial
+# Arquitetura
 
 ## Limites de dependência
 
-    Domain
-      ↑
-    Application
-      ↑
-    Presentation
+```text
+Domain
+  ↑
+Application
+  ↑
+Presentation
 
-    Editor → Domain, Application, Presentation
-    Tests  → Domain, Application
+Editor → Domain, Application, Presentation
+Tests  → Domain, Application, Editor
+```
 
-- Domain não referencia Unity. Mantém tempo simulado e regras que precisam ser determinísticas e testáveis.
-- Application coordena sistemas em uma ordem explícita por passo de simulação.
-- Presentation conecta o relógio ao Update da Unity. A escala de tempo do jogo não altera Time.timeScale.
-- Editor configura URP, cria a cena inicial e fornece a entrada de build.
+- **Domain** não referencia Unity. Guarda relógio, agentes lógicos, materiais, pedidos, máquinas e estado da fábrica.
+- **Application** coordena regras determinísticas em passos fixos. `FactoryProductionSystem` movimenta um pedido pela cadeia de produção e atribui tarefas por função.
+- **Presentation** liga a simulação ao ciclo da Unity. A escala do jogo não altera `Time.timeScale`.
+- **Editor** configura URP, prepara a cena base e fornece as entradas de teste e build.
 
-O projeto usa GameObjects e componentes comuns. Sistemas de domínio não encontram dependências por busca global e não guardam estado de campanha em assets ScriptableObject. Configurações imutáveis de conteúdo podem usar assets; estado de partida deve ser serializado por uma camada própria quando ela for implementada.
+O projeto usa GameObjects e componentes comuns. Não usa ECS/DOTS. Estado de partida não é guardado em `ScriptableObject`; assets podem conter configurações de conteúdo imutáveis.
 
-## Relógio
+## Ciclo de produção atual
 
-SimulationClock acumula tempo real não escalado, converte a velocidade escolhida em passos fixos e limita a quantidade de passos processados por chamada. O excedente fica no acumulador para evitar descartar tempo durante uma pausa breve do Editor ou uma queda de frame rate.
+1. A aplicação valida o pedido contra a capacidade da prensa.
+2. A logística reserva papel e leva o material do estoque à prensa.
+3. Um operador autônomo se desloca até a máquina, prepara o serviço e imprime no ritmo da prensa.
+4. A logística leva os produtos acabados à expedição.
+5. A conclusão consome o papel na máquina, libera os funcionários e registra a receita uma vez.
 
-GameSimulation chama os sistemas registrados em ordem de registro para cada passo. Registro e remoção durante um passo são rejeitados, mantendo a ordem previsível. Novos sistemas devem receber um SimulationStep, em vez de ler Time.deltaTime.
+Pedidos sem material ficam em espera e voltam à fila quando o estoque recebe papel. Pedidos aceitos são processados em ordem, uma prensa por vez. O relógio usa passos de 0,25 s; regras de trabalho não leem `Time.deltaTime`.
+
+`EmployeeAgent` representa tarefas, função, local lógico, deslocamento e trabalho. O avanço entre locais ainda é temporizado, sem pathfinding nem representação visual. A camada de apresentação futura deve mapear os locais e destinos para rotas e animações, sem transferir as regras de produção para os GameObjects.
+
+## Concorrência e persistência
+
+Um `GameSimulation` chama sistemas na ordem de registro para cada passo. Cadastro e remoção de sistemas durante um passo são rejeitados para manter a ordem previsível. Sistemas recebem um `SimulationStep` e não consultam o tempo real.
+
+Não há salvamento de campanha. O estado de fábrica é composto por objetos de domínio; a futura camada de persistência deverá gravar dados serializáveis e reconstruir esses objetos sem depender da hierarquia da cena.
 
 ## Próximas fronteiras
 
-Quando forem implementados, pedidos, materiais, máquinas, finanças e funcionários devem ser módulos de Application com dados de domínio explícitos. Caminhos e destinos dos agentes entram pela camada de infraestrutura/presentation. A movimentação física não deve decidir regras de produção, e a economia não deve depender de GameObjects.
-
-Não há persistência, produção, navegação, contratação ou interface de gestão nesta base.
+- Navegação física e visual dos agentes, separada da decisão de tarefas.
+- Máquina e estoque conectados a uma cena com arte compatível e interface de gestão.
+- Contratação, despesas, manutenção, upgrades e expansão adicionados por regras e casos de uso testáveis.
+- Eventos de domínio para atualizar UI e animações sem polling por busca global.
